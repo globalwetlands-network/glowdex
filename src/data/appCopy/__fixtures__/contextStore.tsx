@@ -4,9 +4,9 @@
  * React Query client.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import type { Manifest } from '@/data/store/manifest.types';
 
 export const STORE = 'https://store.test';
@@ -93,4 +93,21 @@ export function renderWithQueryClient(ui: ReactElement) {
   return render(
     <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
   );
+}
+
+/**
+ * Waits until the stubbed store has served `file` from the context bundle,
+ * then lets React Query and React finish rendering the result.
+ */
+export async function settleContext(
+  fetchMock: ReturnType<typeof stubContextStore>,
+  file: string,
+) {
+  await waitFor(() =>
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${CONTEXT_BASE}${file}`,
+      expect.anything(),
+    ),
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 }

@@ -212,6 +212,15 @@ loader ──▶ datasetClient.fetchAsset('grid-items.csv') ──▶ VITE_DATA_
   definitions, in place of `indicator-labels.json`) from `${store}/${manifest.context_path}`,
   which is relative to the store root. A `habitat_scope: mangrove` dataset has no presence
   columns in `all-clusters.csv`; its cells count as mangrove.
+- **App copy from the context bundle.** The landing FAQ (`app/faq.md`), the menu drawer's
+  Terminology (`app/glossary.md`) and its How to Use panel (`app/how-it-works.md`) are the
+  same files the assistant reads. `useContextSections` loads one, splits it into `## `
+  sections as the backend does, and fills `{profile_term}` from the bundle's own
+  `manifest.json`. `mergeWithFallback` applies one rule to all three: the bundle sets the list,
+  a `Placeholder: not yet written.` section keeps the repo entry with the same heading (or is
+  dropped), and with no `context_path`, a failed fetch, or nothing written yet, the repo copy
+  (`features/landing/config/faqs.ts`, `app/content/menuContent.ts`) renders unchanged. Bodies
+  render as plain-text paragraphs, not Markdown.
 - **Local monitoring data (fixed path).** `local-sites.csv`, `local-observations.csv`, and
   `local-meta.json` are served from a fixed `${store}/local/` path on their own monthly
   cadence — **not** behind the manifest.

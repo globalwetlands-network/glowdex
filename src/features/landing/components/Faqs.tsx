@@ -1,5 +1,12 @@
 import { Fragment, useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { mergeWithFallback } from '@/data/appCopy/mergeWithFallback';
+import {
+  toParagraphs,
+  type CopySection,
+} from '@/data/appCopy/parseMarkdownSections';
+import { useContextSections } from '@/data/hooks/useContextSections';
+import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 import {
   FAQ_GROUPS,
   FAQS_HEADING,
@@ -9,6 +16,7 @@ import {
 } from '../config/faqs';
 
 interface FaqsProps {
+  /** Defaults to the bundle's `app/faq.md`, or `FAQ_GROUPS` without one. */
   groups?: readonly FaqGroup[];
   initiallyVisible?: number;
 }
@@ -19,16 +27,22 @@ interface FaqsProps {
  * until the visitor asks for the rest, and a group's heading appears once any
  * of its questions does. Questions marked `hidden` are never shown. Answers not
  * yet decided show a labelled placeholder.
+ *
+ * For a dataset with a context bundle, the questions come from `app/faq.md`
+ * (one `## ` heading per question, shown as a single group with no heading),
+ * the same copy the assistant reads. Without a bundle, while it loads, or if
+ * every question is still a placeholder, `FAQ_GROUPS` renders.
  */
 export function Faqs({
-  groups = FAQ_GROUPS,
+  groups,
   initiallyVisible = FAQS_INITIALLY_VISIBLE,
 }: FaqsProps) {
   const headingId = useId();
   const listId = useId();
   const [showAll, setShowAll] = useState(false);
+  const bundleGroups = useBundleFaqGroups();
   const { visibleGroups, total } = takeQuestions(
-    groups,
+    groups ?? bundleGroups ?? FAQ_GROUPS,
     showAll ? Infinity : initiallyVisible,
   );
   const hiddenCount = Math.max(total - initiallyVisible, 0);
@@ -47,11 +61,13 @@ export function Faqs({
           {FAQS_HEADING}
         </h2>
         <div id={listId} className="flex flex-col gap-10">
-          {visibleGroups.map((group) => (
-            <div key={group.heading}>
-              <h3 className="m-0 mb-2 text-sm font-semibold tracking-wide text-glowdex-green uppercase">
-                {group.heading}
-              </h3>
+          {visibleGroups.map((group, index) => (
+            <div key={group.heading ?? index}>
+              {group.heading && (
+                <h3 className="m-0 mb-2 text-sm font-semibold tracking-wide text-glowdex-green uppercase">
+                  {group.heading}
+                </h3>
+              )}
               <div className="divide-y divide-gray-100 border-t border-b border-gray-100">
                 {group.faqs.map((faq) => (
                   <FaqItem key={faq.question} faq={faq} />
@@ -80,6 +96,28 @@ export function Faqs({
       </div>
     </section>
   );
+}
+
+/** Every repo question, matched by text against placeholder bundle questions. */
+const FALLBACK_FAQS = FAQ_GROUPS.flatMap((group) => group.faqs);
+
+function faqFromSection(section: CopySection): Faq {
+  return { question: section.heading, answer: section.body };
+}
+
+/**
+ * The bundle's FAQ as one group without a heading, or `null` to render
+ * `FAQ_GROUPS` (no bundle, still loading, failed, or all placeholders).
+ */
+function useBundleFaqGroups(): FaqGroup[] | null {
+  const sections = useContextSections(CONTEXT_COPY_FILES.faq);
+  const faqs = mergeWithFallback(
+    sections,
+    FALLBACK_FAQS,
+    (faq) => faq.question,
+    faqFromSection,
+  );
+  return faqs ? [{ faqs }] : null;
 }
 
 /**
@@ -117,9 +155,14 @@ function FaqItem({ faq }: FaqItemProps) {
         />
       </summary>
       {faq.answer ? (
-        <p className="m-0 mt-2 text-sm leading-relaxed text-gray-600">
-          <AnswerText text={faq.answer} />
-        </p>
+        toParagraphs(faq.answer).map((paragraph, index) => (
+          <p
+            key={index}
+            className="m-0 mt-2 text-sm leading-relaxed text-gray-600"
+          >
+            <AnswerText text={paragraph} />
+          </p>
+        ))
       ) : (
         <p className="m-0 mt-2 text-sm text-gray-500 italic">To be confirmed</p>
       )}
@@ -131,9 +174,12 @@ interface AnswerTextProps {
   text: string;
 }
 
-/** Renders an answer, turning each `[bracketed]` gap into a placeholder. */
+/**
+ * Renders an answer, turning each `[bracketed]` gap into a placeholder. A
+ * Markdown link (`[text](url)`) is left as written, not marked as a gap.
+ */
 function AnswerText({ text }: AnswerTextProps) {
-  return text.split(/(\[[^\]]+\])/).map((part, index) => {
+  return text.split(/(\[[^\]]+\](?!\())/).map((part, index) => {
     const placeholder = part.match(/^\[(.+)\]$/);
     return placeholder ? (
       <ComingSoonPlaceholder key={index}>

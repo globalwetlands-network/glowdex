@@ -7,6 +7,13 @@ import {
   PARTNERS,
   type MenuItemKey,
 } from '@/app/content/menuContent';
+import { mergeWithFallback } from '@/data/appCopy/mergeWithFallback';
+import {
+  toParagraphs,
+  type CopySection,
+} from '@/data/appCopy/parseMarkdownSections';
+import { useContextSections } from '@/data/hooks/useContextSections';
+import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -65,22 +72,7 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
     </div>
   );
 
-  const renderHelp = () => (
-    <div className="px-6 py-6 space-y-5">
-      {MENU_CONTENT.help.sections.map((section, index) => (
-        <div key={index}>
-          {section.heading && (
-            <h3 className="text-sm font-semibold text-gray-800 mb-2">
-              {section.heading}
-            </h3>
-          )}
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {section.body}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
+  const renderHelp = () => <HelpSections />;
 
   const renderMethods = () => (
     <div className="px-6 py-6 space-y-8">
@@ -89,18 +81,7 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">
           Terminology
         </h3>
-        <div className="space-y-4">
-          {TERMINOLOGY.map((item, index) => (
-            <div key={index} className="border-l-2 border-[#0a5c47] pl-4">
-              <div className="text-sm font-semibold text-gray-800">
-                {item.term}
-              </div>
-              <div className="text-sm text-gray-500 mt-0.5 leading-relaxed">
-                {item.definition}
-              </div>
-            </div>
-          ))}
-        </div>
+        <TerminologyList />
       </div>
 
       <div className="border-t border-gray-100" />
@@ -217,5 +198,90 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
         <div className="flex-1 overflow-y-auto">{renderContent()}</div>
       </div>
     </>
+  );
+}
+
+interface HelpSection {
+  heading: string | null;
+  body: string;
+}
+
+function helpFromSection(section: CopySection): HelpSection {
+  return { heading: section.heading, body: section.body };
+}
+
+/**
+ * "How to Use MBCAM" sections: from the bundle's `app/how-it-works.md` for a
+ * dataset with one (a placeholder section keeps the repo section with the same
+ * heading, or is dropped), otherwise `MENU_CONTENT.help.sections`.
+ */
+function HelpSections() {
+  const sections: readonly HelpSection[] =
+    mergeWithFallback<HelpSection>(
+      useContextSections(CONTEXT_COPY_FILES.howItWorks),
+      MENU_CONTENT.help.sections,
+      (section) => section.heading,
+      helpFromSection,
+    ) ?? MENU_CONTENT.help.sections;
+
+  return (
+    <div className="px-6 py-6 space-y-5">
+      {sections.map((section, index) => (
+        <div key={index}>
+          {section.heading && (
+            <h3 className="text-sm font-semibold text-gray-800 mb-2">
+              {section.heading}
+            </h3>
+          )}
+          {toParagraphs(section.body).map((paragraph, i) => (
+            <p key={i} className="text-sm text-gray-600 leading-relaxed">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+
+function termFromSection(section: CopySection): GlossaryTerm {
+  return { term: section.heading, definition: section.body };
+}
+
+/**
+ * Terminology list: from the bundle's `app/glossary.md` (one `## Term` per
+ * entry) for a dataset with one (a placeholder term keeps the repo definition
+ * of the same term, or is dropped), otherwise `TERMINOLOGY`.
+ */
+function TerminologyList() {
+  const terms: readonly GlossaryTerm[] =
+    mergeWithFallback<GlossaryTerm>(
+      useContextSections(CONTEXT_COPY_FILES.glossary),
+      TERMINOLOGY,
+      (item) => item.term,
+      termFromSection,
+    ) ?? TERMINOLOGY;
+
+  return (
+    <div className="space-y-4">
+      {terms.map((item, index) => (
+        <div key={index} className="border-l-2 border-[#0a5c47] pl-4">
+          <div className="text-sm font-semibold text-gray-800">{item.term}</div>
+          {toParagraphs(item.definition).map((paragraph, i) => (
+            <div
+              key={i}
+              className="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              {paragraph}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

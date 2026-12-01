@@ -19,7 +19,8 @@ export interface Faq {
 }
 
 export interface FaqGroup {
-  heading: string;
+  /** Omitted for the bundle FAQ, which has no groups. */
+  heading?: string;
   faqs: readonly Faq[];
 }
 
