@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { DownloadSummaryButton } from './DownloadSummaryButton';
 import type { EnrichedGridCell } from '@/app/types/app.types';
+import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
 
 const generateMock = vi.fn();
 
@@ -21,8 +22,7 @@ function makeCell(): EnrichedGridCell {
     country: 'Indonesia',
     iso3: 'IDN',
     residuals: {},
-    cluster5: 3,
-    cluster18: 12,
+    clusters: { 5: 3, 18: 12 },
     mangroves: true,
     saltmarsh: false,
     seagrass: false,
@@ -34,7 +34,8 @@ function renderButton() {
   return render(
     <DownloadSummaryButton
       selectedCell={makeCell()}
-      scale="scale5"
+      scheme={LEGACY_SCHEME}
+      scale={5}
       statisticalSummaries={[]}
       species={[]}
       partners={[]}

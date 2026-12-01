@@ -36,7 +36,7 @@ import { TopBar } from './components/TopBar';
 import { MOBILE_BREAKPOINT } from './constants/app.constants';
 import { useEntryMode, type EntryMode } from './hooks/useEntryMode';
 import { useSelectedCell } from './hooks/useSelectedCell';
-import { useTypologyScale } from './hooks/useTypologyScale';
+import { useActiveScale } from './hooks/useActiveScale';
 import { buildLocalSiteContext } from './utils/buildLocalSiteContext';
 import type { MobileTab } from './types/app.types';
 
@@ -52,7 +52,7 @@ function AppShell() {
   const {
     gridCells,
     geojson,
-    typologies,
+    profileScheme,
     indicators,
     localSites,
     isLoading,
@@ -333,7 +333,7 @@ function AppShell() {
   );
 
   // Custom hooks for derived Logic (Thin Provider pattern)
-  const typologyScaleNumber = useTypologyScale(filterState.typologyScale);
+  const activeScale = useActiveScale(profileScheme, filterState.typologyScale);
 
   // Derived selection object
   const selectedCell = useSelectedCell(selectedCellId, gridCells, geojson);
@@ -368,7 +368,7 @@ function AppShell() {
 
   // Analytics hooks
   useSelectionAnalytics(selectedCell);
-  useFilterAnalytics(filterState);
+  useFilterAnalytics(filterState, activeScale);
 
   // 1. Filter grid cells based on UI controls
   const filteredGridCells = useFilteredGridCells(gridCells || [], filterState);
@@ -387,7 +387,7 @@ function AppShell() {
     filterState,
     selectedCellId,
     filterState.quantile,
-    typologyScaleNumber,
+    activeScale,
     cellStats?.statistics,
   );
 
@@ -556,10 +556,10 @@ function AppShell() {
         allGridCells={gridCells || []}
         filteredGridCells={filteredGridCells}
         geojson={geojson!}
-        typologies={typologies!}
+        profileScheme={profileScheme!}
         selectedCellId={selectedCellId}
         selectedCell={selectedCell}
-        typologyScale={filterState.typologyScale}
+        typologyScale={activeScale}
         onCellSelect={handleCellSelect}
         activeObservations={speciesLayerState.observations}
         activeSpeciesId={speciesLayerState.speciesId}
@@ -588,10 +588,10 @@ function AppShell() {
       gridCells,
       filteredGridCells,
       geojson,
-      typologies,
+      profileScheme,
       selectedCellId,
       selectedCell,
-      filterState.typologyScale,
+      activeScale,
       handleCellSelect,
       speciesLayerState,
       activeSpeciesName,
@@ -622,7 +622,8 @@ function AppShell() {
         onFilterChange={setFilterState}
         selectedCell={selectedCell}
         onClearSelection={handleClearSelection}
-        typologies={typologies || { scale5: {}, scale18: {} }}
+        profileScheme={profileScheme}
+        activeScale={activeScale}
         distributions={distributions}
         statisticalSummaries={cellStats?.statistics?.summaries}
         isLoading={isLoading}
@@ -662,7 +663,8 @@ function AppShell() {
       setFilterState,
       selectedCell,
       handleClearSelection,
-      typologies,
+      profileScheme,
+      activeScale,
       distributions,
       cellStats,
       isLoading,

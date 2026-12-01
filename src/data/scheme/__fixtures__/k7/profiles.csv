@@ -1,0 +1,8 @@
+id,name,short_description,description,driving_indicators,typical_regions,colour,cell_count
+1,Alpha Stable,indicators near global means,,mang_spec_prop;mang_spec_score,,#E69F00,300
+2,Beta Structured,"tall canopy, high fragmentation",,mang_spec_prop,,#56B4E9,250
+3,Gamma Refuge,"high biomass, low pressures","Highest biomass and soil carbon, with low pressures.",mang_mean_AGB_mg_ha;pressure_mangrove_climate_current,,#009E73,200
+4,Delta Climatic,"high climatic pressure, low biomass",,mang_mean_AGB_mg_ha,,#F0E442,235
+5,Epsilon Mixed,some marine and climate pressure,,pressure_mangrove_marine_current,,#0072B2,180
+6,Zeta Productive,"high fauna densities, high pressures",,mang_fish_dens;mang_invert_dens,,#D55E00,150
+7,Eta Fragmented,"young, highly fragmented",,mang_frag_area_mn;mang_mean_age,,#CC79A7,120

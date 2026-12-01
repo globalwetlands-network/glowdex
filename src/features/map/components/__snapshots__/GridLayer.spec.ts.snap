@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`createColorExpression (legacy dataset) > maps 5-scale cluster ids to fill colours 1`] = `
+[
+  "match",
+  [
+    "get",
+    "cluster",
+  ],
+  1,
+  "rgba(205, 38, 38, 0.3)",
+  2,
+  "rgba(255, 165, 0, 0.3)",
+  3,
+  "rgba(30, 144, 255, 0.3)",
+  4,
+  "rgba(154, 205, 50, 0.3)",
+  5,
+  "rgba(138, 43, 226, 0.3)",
+  "rgba(0,0,0,0)",
+]
+`;
+
+exports[`createColorExpression (legacy dataset) > maps 18-scale cluster ids to fill colours 1`] = `
+[
+  "match",
+  [
+    "get",
+    "cluster",
+  ],
+  1,
+  "rgba(218, 112, 214, 0.3)",
+  3,
+  "rgba(139, 69, 19, 0.3)",
+  7,
+  "rgba(0, 206, 209, 0.3)",
+  12,
+  "rgba(85, 107, 47, 0.3)",
+  18,
+  "rgba(255, 106, 106, 0.3)",
+  "rgba(0,0,0,0)",
+]
+`;

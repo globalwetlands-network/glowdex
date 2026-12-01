@@ -12,16 +12,16 @@ import {
   EXAMPLE_LOCAL_SITE,
   EXAMPLE_MANGROVE_AREA_HA,
   EXAMPLE_LOCAL_SITE_CONTEXT,
-  EXAMPLE_TYPOLOGIES,
+  EXAMPLE_SCHEME,
 } from './workedExample';
 
 describe('worked example fixture', () => {
   it('is one consistent place: tile 21812, Bayhead, South Africa, Typology 1', () => {
     expect(EXAMPLE_CELL.id).toBe(21812);
     expect(EXAMPLE_CELL.country).toBe('South Africa');
-    expect(EXAMPLE_CELL.cluster5).toBe(1);
+    expect(EXAMPLE_CELL.clusters[5]).toBe(1);
     expect(EXAMPLE_CELL.mangroves).toBe(true);
-    expect(EXAMPLE_TYPOLOGIES.scale5[1]).toBeDefined();
+    expect(EXAMPLE_SCHEME.profiles[5][1]).toBeDefined();
 
     expect(EXAMPLE_LOCAL_SITE.name).toBe('Bayhead');
     expect(EXAMPLE_LOCAL_SITE.country).toBe('South Africa');

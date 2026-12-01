@@ -2,13 +2,16 @@ import { useId } from 'react';
 import { BarChart2 } from 'lucide-react';
 import { usePostHog } from 'posthog-js/react';
 import type { EnrichedGridCell } from '@/app/types/app.types';
-import type { TypologyMap } from '@/data/types/cluster.types';
-import { TYPOLOGY_5_INFO } from '@/data/constants/typology.constants';
+import {
+  getCellProfileId,
+  getProfile,
+  type ProfileScheme,
+} from '@/data/scheme';
 
 interface TileCapsuleProps {
   selectedCell: EnrichedGridCell;
-  typologies: TypologyMap;
-  currentScale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  currentScale: number;
   onNavigateToAnalysis: () => void;
   source: 'partner' | 'species';
   currentTab?: string;
@@ -16,7 +19,7 @@ interface TileCapsuleProps {
 
 export function TileCapsule({
   selectedCell,
-  typologies,
+  scheme,
   currentScale,
   onNavigateToAnalysis,
   source,
@@ -25,16 +28,15 @@ export function TileCapsule({
   const posthog = usePostHog();
   const tooltipId = useId();
 
-  const clusterId =
-    (currentScale === 'scale5'
-      ? selectedCell.cluster5
-      : selectedCell.cluster18) ?? undefined;
+  const clusterId = getCellProfileId(selectedCell, currentScale);
 
   if (clusterId === undefined) return null;
 
-  const typologyColor = typologies[currentScale]?.[clusterId]?.color;
-  const typologyInfo =
-    currentScale === 'scale5' ? TYPOLOGY_5_INFO[clusterId] : null;
+  const profile = getProfile(scheme, currentScale, clusterId);
+  const typologyColor = profile?.color;
+  const term = scheme?.term ?? 'Typology';
+  // Unnamed profiles (legacy 18) point to the source for descriptions.
+  const citation = profile?.name ? null : scheme?.citation;
 
   return (
     <div className="relative group/tile-tip inline-block">
@@ -83,18 +85,21 @@ export function TileCapsule({
         role="tooltip"
         className="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover/tile-tip:opacity-100 group-focus-within/tile-tip:opacity-100 pointer-events-none transition-opacity whitespace-normal"
       >
-        {typologyInfo ? (
+        {profile?.name ? (
           <>
             <p className="font-semibold">
-              Typology {clusterId} — {typologyInfo.name}
+              {`${term} `}
+              {clusterId} — {profile.name}
             </p>
-            <p className="mt-0.5 text-white/80">{typologyInfo.description}</p>
+            <p className="mt-0.5 text-white/80">
+              {profile.description ?? profile.shortDescription}
+            </p>
           </>
         ) : (
           <p>
-            Typology {clusterId}
-            {currentScale === 'scale18' &&
-              ' — see Sievers et al. (2021) for full descriptions'}
+            {`${term} `}
+            {clusterId}
+            {citation && ` — see ${citation.label} for full descriptions`}
           </p>
         )}
         <p className="mt-1 text-white/60">Click to view full tile analysis</p>

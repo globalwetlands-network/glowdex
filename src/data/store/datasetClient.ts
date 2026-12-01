@@ -140,6 +140,24 @@ async function assetUrl(filename: string): Promise<string> {
 }
 
 /**
+ * URL for a file in the context bundle (e.g. `model/profiles.csv`), at the
+ * manifest's `context_path` from the store root. Throws a `DataStoreError` if
+ * the manifest has no `context_path` (legacy datasets).
+ */
+async function contextUrl(filename: string): Promise<string> {
+  const base = storeUrl() as string; // resolveManifest already guards for undefined
+  const manifest = await resolveManifest();
+  if (!manifest.context_path) {
+    throw new DataStoreError(
+      `Data store manifest has no "context_path"; cannot load ${filename}`,
+    );
+  }
+  const path = manifest.context_path.replace(/^\/+/, '');
+  const normalized = path.endsWith('/') ? path : `${path}/`;
+  return `${base}/${normalized}${filename}`;
+}
+
+/**
  * URL for a local-data asset at the fixed `local/` path (e.g.
  * `local-sites.csv`). Not behind the manifest — local data has its own cadence.
  * Throws if the store URL is unset (no fallback).
@@ -157,6 +175,11 @@ async function fetchAsset(filename: string): Promise<Response> {
   return fetchWithTimeout(await assetUrl(filename));
 }
 
+/** Fetch a context bundle file (resolves the manifest first) with a timeout. */
+async function fetchContext(filename: string): Promise<Response> {
+  return fetchWithTimeout(await contextUrl(filename));
+}
+
 /** Fetch a local-data asset from the fixed `local/` path with a timeout. */
 async function fetchLocal(filename: string): Promise<Response> {
   return fetchWithTimeout(localUrl(filename));
@@ -167,7 +190,9 @@ export const datasetClient = {
   resetManifest,
   bundleBase,
   assetUrl,
+  contextUrl,
   localUrl,
   fetchAsset,
+  fetchContext,
   fetchLocal,
 };

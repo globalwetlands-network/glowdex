@@ -1,27 +1,12 @@
 import { Habitat } from '@/types/enums/habitat.enum';
+/**
+ * One row of `all-clusters.csv`: `ID`, one `cluster_<N>` column per scale
+ * (plus `hex_<N>` colours in legacy datasets), and `*_presence` flags unless
+ * the dataset is mangrove-only.
+ */
 export interface ClusterRaw {
   ID: string;
-  cluster_5?: string;
-  hex_5?: string;
-  cluster_18?: string;
-  hex_18?: string;
-  mang_presence: string;
-  salt_presence: string;
-  seag_presence: string;
-  [key: string]: string | undefined;
-}
-
-export interface Cluster {
-  id: number;
-  name: string; // e.g. "Cluster 1"
-  color: string;
-  fillColor: string; // usually with opacity
-  clusterNumber: number;
-}
-
-export interface TypologyMap {
-  scale5: Record<number, Cluster>;
-  scale18: Record<number, Cluster>;
+  [column: string]: string | undefined;
 }
 
 export type HabitatPresence = {

@@ -30,8 +30,13 @@ export const useSelectionAnalytics = (
         country: selectedCell.country,
         habitats: habitats,
         has_mangrove: selectedCell.mangroves,
-        typology_5: selectedCell.cluster5,
-        typology_18: selectedCell.cluster18,
+        // One `typology_<N>` property per published scale (typology_5, typology_18 on the legacy dataset).
+        ...Object.fromEntries(
+          Object.entries(selectedCell.clusters).map(([scale, id]) => [
+            `typology_${scale}`,
+            id,
+          ]),
+        ),
       });
     } catch (error) {
       console.error('Failed to capture grid_cell_selected event:', error);

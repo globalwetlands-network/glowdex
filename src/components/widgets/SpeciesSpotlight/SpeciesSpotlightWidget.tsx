@@ -9,7 +9,7 @@ import type {
 } from '@/api/species';
 import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { PartnerResponse } from '@/api/partners';
-import type { TypologyMap } from '@/data/types/cluster.types';
+import type { ProfileScheme } from '@/data/scheme';
 import { findNearestPartner, calculateDistance } from '@/utils/geo';
 import { useSpeciesConfig } from '@/api/hooks/useSpeciesConfig';
 import { TileCapsule } from '@/components/shared/TileCapsule';
@@ -23,8 +23,8 @@ interface SpeciesSpotlightWidgetProps {
   ) => void;
   selectedCell: EnrichedGridCell | null;
   partners: PartnerResponse[];
-  typologies: TypologyMap;
-  currentScale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  currentScale: number;
   onNavigateToAnalysis: () => void;
   /**
    * Called when the active species changes — either via
@@ -110,7 +110,7 @@ export function SpeciesSpotlightWidget({
   onSpeciesLayerToggle,
   selectedCell,
   partners,
-  typologies,
+  scheme,
   currentScale,
   onNavigateToAnalysis,
   onSpeciesSelect,
@@ -403,7 +403,7 @@ export function SpeciesSpotlightWidget({
       {selectedCell && (
         <TileCapsule
           selectedCell={selectedCell}
-          typologies={typologies}
+          scheme={scheme}
           currentScale={currentScale}
           onNavigateToAnalysis={onNavigateToAnalysis}
           source="species"

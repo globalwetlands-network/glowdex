@@ -1,0 +1,194 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TypologyLegend (legacy dataset) > renders the 5-typology legend 1`] = `
+<div>
+  <div
+    class="space-y-2"
+  >
+    <div
+      class="relative group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors cursor-help hover:bg-gray-50"
+    >
+      <div
+        class="w-3 h-3 rounded-sm shrink-0 border border-black/10"
+        style="background-color: rgb(205, 38, 38);"
+      />
+      <span
+        class="text-xs leading-snug text-gray-600"
+      >
+        Typology 1
+         — The Catchall
+      </span>
+      <div
+        class="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal"
+        role="tooltip"
+      >
+        <p
+          class="font-semibold"
+        >
+          Typology 
+          1
+           — 
+          The Catchall
+        </p>
+        <p
+          class="mt-0.5 text-white/80"
+        >
+          No strongly distinctive indicators. Cells vary without consistent patterns. Found throughout much of the world (34% of cells).
+        </p>
+      </div>
+    </div>
+    <div
+      class="relative group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors cursor-help hover:bg-gray-50"
+    >
+      <div
+        class="w-3 h-3 rounded-sm shrink-0 border border-black/10"
+        style="background-color: rgb(255, 165, 0);"
+      />
+      <span
+        class="text-xs leading-snug text-gray-600"
+      >
+        Typology 2
+         — High Land and Marine Impacts
+      </span>
+      <div
+        class="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal"
+        role="tooltip"
+      >
+        <p
+          class="font-semibold"
+        >
+          Typology 
+          2
+           — 
+          High Land and Marine Impacts
+        </p>
+        <p
+          class="mt-0.5 text-white/80"
+        >
+          High land and marine-based threats across habitats, with a high number of threatened saltmarsh and seagrass species. Predominantly Europe, central-west Africa, and Asia.
+        </p>
+      </div>
+    </div>
+    <div
+      class="relative group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors cursor-help bg-gray-50 ring-1 ring-gray-200"
+    >
+      <div
+        class="w-3 h-3 rounded-sm shrink-0 border border-black/10"
+        style="background-color: rgb(30, 144, 255);"
+      />
+      <span
+        class="text-xs leading-snug font-semibold text-gray-900"
+      >
+        Typology 3
+         — High Climate Impacts
+      </span>
+      <div
+        class="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal"
+        role="tooltip"
+      >
+        <p
+          class="font-semibold"
+        >
+          Typology 
+          3
+           — 
+          High Climate Impacts
+        </p>
+        <p
+          class="mt-0.5 text-white/80"
+        >
+          High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.
+        </p>
+      </div>
+    </div>
+    <div
+      class="relative group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors cursor-help hover:bg-gray-50"
+    >
+      <div
+        class="w-3 h-3 rounded-sm shrink-0 border border-black/10"
+        style="background-color: rgb(154, 205, 50);"
+      />
+      <span
+        class="text-xs leading-snug text-gray-600"
+      >
+        Typology 4
+         — Low Climate Impact Increase, High Species Threat
+      </span>
+      <div
+        class="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal"
+        role="tooltip"
+      >
+        <p
+          class="font-semibold"
+        >
+          Typology 
+          4
+           — 
+          Low Climate Impact Increase, High Species Threat
+        </p>
+        <p
+          class="mt-0.5 text-white/80"
+        >
+          Low rate of increase in climate-based impacts, low mangrove above-ground biomass, high proportion of threatened mangrove species. West coast USA/Canada and the Caribbean.
+        </p>
+      </div>
+    </div>
+    <div
+      class="relative group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors cursor-help hover:bg-gray-50"
+    >
+      <div
+        class="w-3 h-3 rounded-sm shrink-0 border border-black/10"
+        style="background-color: rgb(138, 43, 226);"
+      />
+      <span
+        class="text-xs leading-snug text-gray-600"
+      >
+        Typology 5
+         — The High-Functioning Refuge
+      </span>
+      <div
+        class="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-normal"
+        role="tooltip"
+      >
+        <p
+          class="font-semibold"
+        >
+          Typology 
+          5
+           — 
+          The High-Functioning Refuge
+        </p>
+        <p
+          class="mt-0.5 text-white/80"
+        >
+          Low marine and land-based impacts, high mangrove biomass, fish and invertebrate density, few threatened species. Australia, Papua New Guinea, and Colombia.
+        </p>
+      </div>
+    </div>
+    <p
+      class="text-[10px] text-gray-400 pt-1 leading-relaxed border-t border-gray-100"
+    >
+      Colours show typology classification, not ecological condition.
+    </p>
+  </div>
+</div>
+`;
+
+exports[`TypologyLegend (legacy dataset) > renders the 18-typology source note 1`] = `
+<div>
+  <p
+    class="text-xs text-gray-400 italic leading-relaxed"
+  >
+    18-typology descriptions are available in the source paper ·
+     
+    <a
+      class="text-[#0f6e56] hover:text-[#085041] underline"
+      href="https://doi.org/10.1016/j.ecolind.2021.108141"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      Sievers et al. (2021)
+    </a>
+  </p>
+</div>
+`;

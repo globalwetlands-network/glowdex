@@ -6,7 +6,7 @@ import { usePartners } from '@/api/hooks/usePartners';
 import { findNearestPartner } from '@/utils/geo';
 import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { LocalSite } from '@/data/types/local-wetlands.types';
-import type { TypologyMap } from '@/data/types/cluster.types';
+import type { ProfileScheme } from '@/data/scheme';
 import { TileCapsule } from '@/components/shared/TileCapsule';
 import type { EntryMode } from '@/app/hooks/useEntryMode';
 
@@ -29,8 +29,8 @@ interface PartnerWidgetProps {
    * directly — it already handles tab switching.
    */
   onViewLocalData: (siteId: string) => void;
-  typologies: TypologyMap;
-  currentScale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  currentScale: number;
   /** Switches the panel to the Analysis tab when the tile capsule is clicked. */
   onNavigateToAnalysis: () => void;
   /** Current active panel tab — passed through to PostHog for accurate tab attribution. */
@@ -46,7 +46,7 @@ export function PartnerWidget({
   clickedPartnerId,
   localSites,
   onViewLocalData,
-  typologies,
+  scheme,
   currentScale,
   onNavigateToAnalysis,
   currentTab = 'biodiversity',
@@ -158,7 +158,7 @@ export function PartnerWidget({
       {selectedCell && (
         <TileCapsule
           selectedCell={selectedCell}
-          typologies={typologies}
+          scheme={scheme}
           currentScale={currentScale}
           onNavigateToAnalysis={onNavigateToAnalysis}
           source="partner"

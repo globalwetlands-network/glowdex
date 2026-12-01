@@ -1,6 +1,7 @@
 import { render, screen, cleanup, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
 import { SidePanel } from './SidePanel';
 import type { EnrichedGridCell } from '../types/app.types';
 import type { LocalSiteContext } from '@/api/types';
@@ -43,8 +44,7 @@ vi.mock('posthog-js/react', () => ({
 const cell = {
   id: 18684,
   mangroves: true,
-  cluster5: 1,
-  cluster18: 1,
+  clusters: { 5: 1, 18: 1 },
 } as unknown as EnrichedGridCell;
 
 const localSiteContext: LocalSiteContext = {
@@ -61,12 +61,13 @@ function renderPanel(overrides: Partial<ComponentProps<typeof SidePanel>>) {
   const props: ComponentProps<typeof SidePanel> = {
     mode: 'global',
     filterState: {
-      typologyScale: 'scale5',
+      typologyScale: null,
     } as ComponentProps<typeof SidePanel>['filterState'],
     onFilterChange: vi.fn(),
     selectedCell: null,
     onClearSelection: vi.fn(),
-    typologies: { scale5: {}, scale18: {} },
+    profileScheme: LEGACY_SCHEME,
+    activeScale: 5,
     distributions: {} as ComponentProps<typeof SidePanel>['distributions'],
     isLoading: false,
     visibleCellCount: 2845,

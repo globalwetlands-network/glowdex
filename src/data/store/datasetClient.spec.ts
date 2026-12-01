@@ -64,6 +64,30 @@ describe('datasetClient', () => {
       expect(fetch).toHaveBeenCalledTimes(1);
     });
 
+    it('builds context URLs from the manifest context_path, from the store root', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        mockManifestResponse({
+          ...MANIFEST,
+          context_path: 'datasets/2026.09.0/ai-context/',
+        }),
+      );
+
+      await expect(
+        datasetClient.contextUrl('model/profiles.csv'),
+      ).resolves.toBe(
+        `${STORE}/datasets/2026.09.0/ai-context/model/profiles.csv`,
+      );
+    });
+
+    it('throws DataStoreError for a context file when the manifest has no context_path', async () => {
+      vi.mocked(fetch).mockResolvedValue(mockManifestResponse());
+
+      await expect(
+        datasetClient.fetchContext('model/profiles.csv'),
+      ).rejects.toBeInstanceOf(DataStoreError);
+      expect(fetch).toHaveBeenCalledTimes(1); // the manifest only
+    });
+
     it('builds the local URL from the fixed local/ path, without the manifest', () => {
       expect(datasetClient.localUrl('local-sites.csv')).toBe(
         `${STORE}/local/local-sites.csv`,

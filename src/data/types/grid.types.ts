@@ -36,8 +36,8 @@ export interface Residuals {
 // Rich Grid Cell (Joined Data)
 export interface RichGridCell extends GridItem {
   residuals: Record<string, number>; // Always defined, empty object if missing
-  cluster5?: number; // typology ID in scale 5
-  cluster18?: number; // typology ID in scale 18
+  /** Profile (cluster) id per scale, keyed by the manifest's `scales[]`. */
+  clusters: Record<number, number | undefined>;
   [Habitat.MANGROVES]: boolean;
   [Habitat.SALTMARSH]: boolean;
   [Habitat.SEAGRASS]: boolean;

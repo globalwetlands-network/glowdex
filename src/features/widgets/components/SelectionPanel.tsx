@@ -1,18 +1,21 @@
 import type { RichGridCell } from '@/data/types/grid.types';
-import type { TypologyMap } from '@/data/types/cluster.types';
 import { formatCoordinate } from '@/utils/coordinates';
 import { Info, MapPin } from 'lucide-react';
-import { TYPOLOGY_5_INFO } from '@/data/constants/typology.constants';
+import {
+  getCellProfileId,
+  getProfile,
+  type ProfileScheme,
+} from '@/data/scheme';
 
 interface SelectionPanelProps {
   selectedCell: RichGridCell | null;
-  typologies: TypologyMap;
-  currentScale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  currentScale: number;
 }
 
 export function SelectionPanel({
   selectedCell,
-  typologies,
+  scheme,
   currentScale,
 }: SelectionPanelProps) {
   if (!selectedCell) {
@@ -31,12 +34,13 @@ export function SelectionPanel({
     );
   }
 
-  const { id, country, cluster5, cluster18, lat, lng } = selectedCell;
-  const clusterId = (currentScale === 'scale5' ? cluster5 : cluster18) || 0;
-  const typologyColor = typologies[currentScale]?.[clusterId]?.color;
-
-  const typologyInfo =
-    currentScale === 'scale5' ? TYPOLOGY_5_INFO[clusterId] : null;
+  const { id, country, lat, lng } = selectedCell;
+  const clusterId = getCellProfileId(selectedCell, currentScale) || 0;
+  const profile = getProfile(scheme, currentScale, clusterId);
+  const typologyColor = profile?.color;
+  const term = scheme?.term ?? 'Typology';
+  // Unnamed profiles (legacy 18) point to the source for descriptions.
+  const citation = profile?.name ? null : scheme?.citation;
 
   // Format coordinates
   // Use centerCoords if available (from GeoJSON bbox), otherwise fallback to lat/lng
@@ -92,7 +96,7 @@ export function SelectionPanel({
           </span>
         </div>
         <div className="relative flex items-center space-x-1 group/typology-tip">
-          <span className="text-xs font-medium text-gray-500">Typology</span>
+          <span className="text-xs font-medium text-gray-500">{term}</span>
           <span
             tabIndex={0}
             aria-describedby="typology-pill-tooltip"
@@ -111,20 +115,21 @@ export function SelectionPanel({
             role="tooltip"
             className="absolute left-0 top-full mt-1 z-50 w-64 p-2 bg-gray-900 text-white text-[10px] leading-relaxed rounded shadow-lg opacity-0 group-hover/typology-tip:opacity-100 group-focus-within/typology-tip:opacity-100 pointer-events-none transition-opacity whitespace-normal"
           >
-            {typologyInfo ? (
+            {profile?.name ? (
               <>
                 <p className="font-semibold">
-                  Typology {clusterId} — {typologyInfo.name}
+                  {`${term} `}
+                  {clusterId} — {profile.name}
                 </p>
                 <p className="mt-0.5 text-white/80">
-                  {typologyInfo.description}
+                  {profile.description ?? profile.shortDescription}
                 </p>
               </>
             ) : (
               <p>
-                Typology {clusterId}
-                {currentScale === 'scale18' &&
-                  ' — see Sievers et al. (2021) for full descriptions'}
+                {`${term} `}
+                {clusterId}
+                {citation && ` — see ${citation.label} for full descriptions`}
               </p>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { TypologyMap } from '@/data/types/cluster.types';
+import type { ProfileScheme } from '@/data/scheme';
 import type { GridGeoJSON } from '@/data/types/geo.types';
 import type { RichGridCell } from '@/data/types/grid.types';
 import type { LocalSite } from '@/data/types/local-wetlands.types';
@@ -10,7 +10,7 @@ import type {
 
 export interface DataContextValue {
   gridCells: RichGridCell[];
-  typologies: TypologyMap | null;
+  profileScheme: ProfileScheme | null;
   geojson: GridGeoJSON | null;
   indicators: Indicator[];
   dimensions: IndicatorDimension[];

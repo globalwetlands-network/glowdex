@@ -62,9 +62,10 @@ const STEPS = [
 const DEMO_CELL = {
   id: 21812,
   country: 'South Africa',
-  cluster5: 1,
-  cluster18: 3,
+  clusters: { 5: 1, 18: 3 },
 } as unknown as RichGridCell;
+/** Demo scale shown in the tooltip (illustrative, like `DEMO_CELL`). */
+const DEMO_SCALE = 5;
 /** Background tiles: left %, top %, demo colour. */
 const DEMO_TILES: ReadonlyArray<readonly [number, number, string]> = [
   [67, 6, '#14b8a6'],
@@ -168,7 +169,7 @@ function DemoStage({ phase, animated }: { phase: Phase; animated: boolean }) {
             x={Math.round(size.w * 0.65)}
             y={Math.round(size.h * 0.46)}
             cell={DEMO_CELL}
-            typologyScale="scale5"
+            typologyScale={DEMO_SCALE}
           />
         )}
       </div>

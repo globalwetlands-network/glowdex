@@ -10,6 +10,7 @@ import type {
 } from '../types/indicator.types';
 import type { AIStatisticalContextV1 } from '@/api/types';
 import { Habitat } from '@/types/enums/habitat.enum';
+import { getCellProfileId } from '@/data/scheme';
 
 // Utils
 import { quantile } from 'd3-array';
@@ -26,16 +27,17 @@ import {
 function getScopedGridCells(
   gridCells: RichGridCell[],
   selectedCell: RichGridCell | null,
-  typologyScale: 5 | 18,
+  typologyScale: number,
 ): RichGridCell[] {
   if (!selectedCell) return gridCells;
 
-  const clusterKey = typologyScale === 5 ? 'cluster5' : 'cluster18';
-  const clusterValue = selectedCell[clusterKey];
+  const clusterValue = getCellProfileId(selectedCell, typologyScale);
 
   if (clusterValue === undefined) return gridCells;
 
-  return gridCells.filter((c) => c[clusterKey] === clusterValue);
+  return gridCells.filter(
+    (c) => getCellProfileId(c, typologyScale) === clusterValue,
+  );
 }
 
 /**
@@ -195,7 +197,8 @@ function buildDistributions(
 }
 
 /**
- * Sorts distributions by predefined dimension order
+ * Sorts distributions by predefined dimension order; dimensions not in it
+ * (e.g. the bundle's indicator groups) follow in their original order
  */
 function sortDistributionsByDimension(
   distributions: DistributionsByDimension,
@@ -204,6 +207,11 @@ function sortDistributionsByDimension(
 
   DIMENSION_ORDER.forEach((dim) => {
     if (distributions[dim]) {
+      sorted[dim] = distributions[dim];
+    }
+  });
+  Object.keys(distributions).forEach((dim) => {
+    if (!sorted[dim]) {
       sorted[dim] = distributions[dim];
     }
   });
@@ -222,7 +230,7 @@ export function useIndicatorDistributions(
   filterState: FilterState,
   selectedCellId: number | null,
   quantileValue: number,
-  typologyScale: 5 | 18 = 5,
+  typologyScale: number,
   cellStats?: AIStatisticalContextV1,
 ): DistributionsByDimension {
   return useMemo(() => {

@@ -4,6 +4,7 @@ import type { BuildCellSummaryInput } from './buildCellSummary';
 import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { AIStatisticalIndicatorSummary } from '@/api/types';
 import type { SpeciesConfigResponse } from '@/api/species';
+import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
 
 function makeCell(overrides: Partial<EnrichedGridCell> = {}): EnrichedGridCell {
   return {
@@ -11,8 +12,7 @@ function makeCell(overrides: Partial<EnrichedGridCell> = {}): EnrichedGridCell {
     country: 'Indonesia',
     iso3: 'IDN',
     residuals: {},
-    cluster5: 3,
-    cluster18: 12,
+    clusters: { 5: 3, 18: 12 },
     mangroves: true,
     saltmarsh: false,
     seagrass: false,
@@ -53,7 +53,8 @@ const speciesConfig: SpeciesConfigResponse = {
 function baseInput(): BuildCellSummaryInput {
   return {
     cell: makeCell(),
-    scale: 'scale5',
+    scheme: LEGACY_SCHEME,
+    scale: 5,
     statisticalSummaries: [indicatorSummary],
     species: [speciesConfig],
     generatedDate: '2026-08-24',
@@ -69,7 +70,7 @@ describe('buildCellSummary', () => {
     expect(summary.location.iso3).toBe('IDN');
     expect(summary.location.coordinates).not.toBe('Not available');
 
-    // scale5 resolves the human typology name + description
+    // The 5 scale resolves the human typology name + description
     expect(summary.typology.number).toBe(3);
     expect(summary.typology.name).toBe('High Climate Impacts');
     expect(summary.typology.description).toContain('climate');
@@ -111,7 +112,7 @@ describe('buildCellSummary', () => {
   });
 
   it('omits the typology description for the 18-typology scale', () => {
-    const summary = buildCellSummary({ ...baseInput(), scale: 'scale18' });
+    const summary = buildCellSummary({ ...baseInput(), scale: 18 });
 
     expect(summary.typology.number).toBe(12);
     expect(summary.typology.name).toBeNull();
