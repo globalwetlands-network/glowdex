@@ -19,7 +19,7 @@ type MapboxExpression = unknown[];
  * Creates a Mapbox match expression for typology colors
  * Maps cluster IDs to their corresponding fill colors
  */
-function createColorExpression(
+export function createColorExpression(
   typologies: TypologyMap,
   typologyScale: 'scale5' | 'scale18',
 ): MapboxExpression {
