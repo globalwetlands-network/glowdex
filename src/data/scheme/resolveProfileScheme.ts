@@ -10,9 +10,14 @@ export function hasContextBundle(manifest: Manifest): boolean {
   return Boolean(manifest.context_path);
 }
 
-/** Scales the dataset publishes: the manifest's `scales`, else the legacy pair. */
+/**
+ * Scales the dataset publishes: the manifest's `scales`; else `[nclust]` for a
+ * bundle dataset; else the legacy pair.
+ */
 export function manifestScales(manifest: Manifest): number[] {
-  return manifest.scales?.length ? manifest.scales : LEGACY_SCALES;
+  if (manifest.scales?.length) return manifest.scales;
+  if (hasContextBundle(manifest) && manifest.nclust) return [manifest.nclust];
+  return LEGACY_SCALES;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { joinGridData } from './joinGridWithClusters';
 import {
   K7_CLUSTER_ROWS,
@@ -18,6 +18,16 @@ describe('joinGridData', () => {
     expect(cell.mangroves).toBe(true);
     expect(cell.saltmarsh).toBe(false);
     expect(cell.seagrass).toBe(false);
+  });
+
+  it('does not count a cell with no clusters row as mangrove', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const [cell] = joinGridData([gridItem(999)], [], K7_CLUSTER_ROWS, {
+      scales: [7],
+      habitatScope: 'mangrove',
+    });
+    expect(cell.mangroves).toBe(false);
+    warn.mockRestore();
   });
 
   it('reads every legacy scale and the presence flags', () => {

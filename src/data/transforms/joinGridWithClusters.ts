@@ -95,7 +95,7 @@ export function joinGridData(
         ]),
       ),
       mangroves:
-        mangroveOnly && clusterInfo?.mang_presence === undefined
+        mangroveOnly && clusterInfo && clusterInfo.mang_presence === undefined
           ? true
           : parseHabitatPresence(clusterInfo?.mang_presence),
       saltmarsh: parseHabitatPresence(clusterInfo?.salt_presence),

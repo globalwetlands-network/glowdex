@@ -63,6 +63,32 @@ describe('resolveProfileScheme', () => {
       ]);
     });
 
+    it('rejects a colour that is not #RRGGBB', () => {
+      const bad = K7_PROFILES_CSV.replace('#E69F00', 'E69F00');
+      expect(() => parseProfilesCsv(bad)).toThrow(/profile 1 colour/);
+    });
+
+    it('uses [nclust] when a bundle manifest lists no scales', () => {
+      const { scales, ...withoutScales } = K7_MANIFEST;
+      expect(scales).toBeDefined();
+      const scheme = resolveProfileScheme(
+        { ...withoutScales, nclust: 7 },
+        K7_CLUSTER_ROWS,
+        K7_PROFILES_CSV,
+      );
+      expect(scheme.scales).toEqual([7]);
+    });
+
+    it('rejects a bundle manifest with more than one scale', () => {
+      expect(() =>
+        resolveProfileScheme(
+          { ...K7_MANIFEST, scales: [7, 12] },
+          K7_CLUSTER_ROWS,
+          K7_PROFILES_CSV,
+        ),
+      ).toThrow(/one scale/);
+    });
+
     it('fails loudly if profiles.csv was not loaded', () => {
       expect(() =>
         resolveProfileScheme(K7_MANIFEST, K7_CLUSTER_ROWS, null),

@@ -79,7 +79,7 @@ export interface BundleIndicatorRow {
   units?: string;
   temporal_range?: string;
   source_key?: string;
-  direction: string;
+  direction?: string;
   label_family?: string;
   missing_pct?: string;
   missing_reason?: string;
@@ -97,8 +97,8 @@ export interface BundleIndicatorRow {
  *   whether higher is better. Nothing in the UI reads `direction` today.
  * - anything else: 1, with a warning
  */
-export function mapIndicatorDirection(direction: string): 1 | -1 {
-  switch (direction.trim()) {
+export function mapIndicatorDirection(direction: string | undefined): 1 | -1 {
+  switch ((direction ?? '').trim()) {
     case 'higher_is_more':
     case 'negative_is_loss':
       return 1;

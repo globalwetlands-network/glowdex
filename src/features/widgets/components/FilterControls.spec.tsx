@@ -32,6 +32,19 @@ describe('FilterControls (legacy dataset)', () => {
     expect(container).toMatchSnapshot();
   });
 
+  it('ignores a click on the scale already shown', () => {
+    const onFilterChange = vi.fn();
+    render(
+      <FilterControls
+        filterState={INITIAL_FILTER_STATE}
+        onFilterChange={onFilterChange}
+        scheme={LEGACY_SCHEME}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '5 Typologies' }));
+    expect(onFilterChange).not.toHaveBeenCalled();
+  });
+
   it('switches to the 18 scale and hides the guide there', () => {
     const onFilterChange = vi.fn();
     const { container, rerender } = render(

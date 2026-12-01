@@ -177,7 +177,9 @@ export async function generateCellSummaryPdf(
     autoTable(doc, {
       startY: y,
       margin: { left: MARGIN, right: MARGIN },
-      head: [['Indicator', 'Value', 'Percentile', 'Reading (within typology)']],
+      head: [
+        ['Indicator', 'Value', 'Percentile', `Reading (within ${termLower})`],
+      ],
       body: summary.indicators.map((ind) =>
         [
           ind.label,

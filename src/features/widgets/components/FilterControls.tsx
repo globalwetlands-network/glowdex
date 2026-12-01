@@ -32,6 +32,7 @@ export function FilterControls({
   );
 
   const setScale = (scale: number) => {
+    if (scale === activeScale) return;
     onFilterChange({
       ...filterState,
       typologyScale: scale,

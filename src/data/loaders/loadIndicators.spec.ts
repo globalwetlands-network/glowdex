@@ -50,10 +50,11 @@ describe('mapIndicatorDirection', () => {
     expect(mapIndicatorDirection(direction)).toBe(expected);
   });
 
-  it('warns and defaults to 1 for an unknown value', () => {
+  it('warns and defaults to 1 for an unknown or missing value', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(mapIndicatorDirection('sideways')).toBe(1);
-    expect(warn).toHaveBeenCalledOnce();
+    expect(mapIndicatorDirection(undefined)).toBe(1);
+    expect(warn).toHaveBeenCalledTimes(2);
     warn.mockRestore();
   });
 });
