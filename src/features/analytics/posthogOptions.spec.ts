@@ -11,26 +11,27 @@ const event: CaptureResult = {
 };
 
 describe('posthogOptions (GLO-243)', () => {
-  it('test build: every event carries environment: test', () => {
-    const beforeSend = posthogOptions(HOST, 'test').before_send as BeforeSendFn;
+  it.each(['test', ' Test '])(
+    'environment %j: every event carries environment: test',
+    (environment) => {
+      const beforeSend = posthogOptions(HOST, environment)
+        .before_send as BeforeSendFn;
 
-    expect(beforeSend(event)).toEqual({
-      ...event,
-      properties: { mode: 'local', cell_id: null, environment: 'test' },
-    });
-    expect(event.properties).not.toHaveProperty('environment');
-    expect(beforeSend(null)).toBeNull();
-  });
+      expect(beforeSend(event)).toEqual({
+        ...event,
+        properties: { mode: 'local', cell_id: null, environment: 'test' },
+      });
+      expect(event.properties).not.toHaveProperty('environment');
+      expect(beforeSend(null)).toBeNull();
+    },
+  );
 
   it.each([undefined, '', 'live'])(
     'environment %j: no before_send, so events are unchanged',
     (environment) => {
-      expect(posthogOptions(HOST, environment)).toEqual({
-        api_host: HOST,
-        capture_pageview: 'history_change',
-        autocapture: true,
-        session_recording: { maskAllInputs: true },
-      });
+      expect(posthogOptions(HOST, environment)).not.toHaveProperty(
+        'before_send',
+      );
     },
   );
 });

@@ -10,9 +10,10 @@ const tagTestEnvironment: BeforeSendFn = (event) =>
   };
 
 /**
- * PostHog init options. On a test build every event, including pageviews,
- * autocapture and recordings, carries `environment: test`; otherwise events
- * are left unchanged.
+ * PostHog init options. On a test build every captured event (pageviews,
+ * autocapture, custom events) carries `environment: test`; otherwise events
+ * are left unchanged. The value is trimmed and case-insensitive, so a stray
+ * space or capital in the repo Variable doesn't silently drop the label.
  */
 export function posthogOptions(
   apiHost: string,
@@ -26,7 +27,7 @@ export function posthogOptions(
     session_recording: {
       maskAllInputs: true,
     },
-    ...(environment === TEST_ENVIRONMENT && {
+    ...(environment?.trim().toLowerCase() === TEST_ENVIRONMENT && {
       before_send: tagTestEnvironment,
     }),
   };
