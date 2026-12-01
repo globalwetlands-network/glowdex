@@ -10,6 +10,7 @@ import { useSelection } from '@/context/SelectionContext';
 // Types
 import type { ObservationPoint } from '@/api/species';
 import type { LocalSiteContext } from '@/api/types';
+import { isBundleStatistics } from '@/api/statistics';
 
 // Feature Hooks & Components
 import {
@@ -379,6 +380,14 @@ function AppShell() {
   const { data: cellStats } = useGlobalStatistics(
     skewActive ? null : selectedCellId,
   );
+  // Legacy responses carry indicator summaries; bundle ones carry the cell's
+  // profile, confidence and indicators (GLO-240).
+  const legacyStats =
+    cellStats && !isBundleStatistics(cellStats)
+      ? cellStats.statistics
+      : undefined;
+  const bundleCell =
+    cellStats && isBundleStatistics(cellStats) ? cellStats.cell : null;
 
   // 2. Calculate distributions for widgets based on filtered cells
   const distributions = useIndicatorDistributions(
@@ -388,7 +397,7 @@ function AppShell() {
     selectedCellId,
     filterState.quantile,
     activeScale,
-    cellStats?.statistics,
+    legacyStats,
   );
 
   // Event handlers
@@ -625,7 +634,8 @@ function AppShell() {
         profileScheme={profileScheme}
         activeScale={activeScale}
         distributions={distributions}
-        statisticalSummaries={cellStats?.statistics?.summaries}
+        statisticalSummaries={legacyStats?.summaries}
+        bundleCell={bundleCell}
         isLoading={isLoading}
         visibleCellCount={filteredGridCells.filter((c) => c.mangroves).length}
         onSpeciesLayerToggle={handleSpeciesLayerToggle}
@@ -666,7 +676,8 @@ function AppShell() {
       profileScheme,
       activeScale,
       distributions,
-      cellStats,
+      legacyStats,
+      bundleCell,
       isLoading,
       filteredGridCells,
       handleSpeciesLayerToggle,

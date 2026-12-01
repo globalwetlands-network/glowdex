@@ -9,7 +9,7 @@ import type { DistributionsByDimension } from '@/features/widgets/types/indicato
 import type { ObservationPoint, SpeciesConfigResponse } from '@/api/species';
 import type { PartnerResponse } from '@/api/partners';
 import type { LocalSite } from '@/data/types/local-wetlands.types';
-import type { LocalSiteContext } from '@/api/types';
+import type { BundleCellContext, LocalSiteContext } from '@/api/types';
 
 import { FilterControls } from '@/features/widgets/components/FilterControls';
 import { SelectionPanel } from '@/features/widgets/components/SelectionPanel';
@@ -41,6 +41,8 @@ interface SidePanelProps {
   activeScale: number;
   distributions: DistributionsByDimension;
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
+  /** Bundle datasets only: the cell's profile and confidence (GLO-240). */
+  bundleCell?: BundleCellContext | null;
   isLoading: boolean;
   visibleCellCount: number;
   onSpeciesLayerToggle: (
@@ -90,6 +92,7 @@ export function SidePanel({
   activeScale,
   distributions,
   statisticalSummaries,
+  bundleCell,
   isLoading,
   visibleCellCount,
   onSpeciesLayerToggle,
@@ -251,6 +254,7 @@ export function SidePanel({
                       selectedCell={selectedCell}
                       scheme={profileScheme}
                       currentScale={activeScale}
+                      bundleCell={bundleCell}
                     />
                   </CollapsibleSection>
                 </div>
