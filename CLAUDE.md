@@ -113,7 +113,30 @@ When you add a `VITE_` var:
 4. Create the secret/variable in the repo: **Settings → Secrets and variables → Actions**
    (Secrets for tokens/keys, Variables for config like hosts and feature flags).
 
-Miss step 3 or 4 and the build ships with the var empty/undefined.
+Miss step 3 or 4 and the build ships with the var empty/undefined. The test site builds in
+a separate repo, so also add the var to `mbcam-test`'s `deploy.yml` and its Actions settings
+(see _Environments_).
+
+## Environments
+
+|                 | Live                           | Test                                                                 |
+| --------------- | ------------------------------ | -------------------------------------------------------------------- |
+| Address         | [mbcam.org](https://mbcam.org) | https://globalwetlands-network.github.io/mbcam-test/                 |
+| Frontend source | `main` of `glowdex`            | `develop` of `glowdex`, built by `globalwetlands-network/mbcam-test` |
+| API             | `glowdex-api-prod`             | `glowdex-api-develop`                                                |
+| Data bucket     | `mbcam-data-public`            | `mbcam-data-test`                                                    |
+
+- **Live** deploys from `main` only: `deploy-pages.yml` triggers on `main`, and the
+  `github-pages` environment only accepts `main`.
+- **Test** is built by the separate `mbcam-test` repo (deploy keys are disabled in the
+  organisation, so it builds itself). It rebuilds from `develop` every 15 minutes; to deploy
+  now, run `gh workflow run deploy.yml -R globalwetlands-network/mbcam-test`. Its build vars
+  (including `PAGES_BASE_PATH`, since it is served under `/mbcam-test/`) are set in
+  `mbcam-test`'s own Actions settings and `deploy.yml`.
+- **Analytics label:** a build with `VITE_PUBLIC_ENVIRONMENT=test` adds `environment: test`
+  to every PostHog event (`src/features/analytics/posthogOptions.ts`). Live hard-codes it
+  empty in `deploy-pages.yml`, so live events are unchanged. Turn PostHog on for the test site (`VITE_PUBLIC_POSTHOG_ENABLED` in
+  `mbcam-test`) only once its build sets this label.
 
 ## Workflow
 

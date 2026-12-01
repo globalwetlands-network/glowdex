@@ -7,6 +7,7 @@ import './styles/globals.css';
 import { LoadingState } from '@/app/components/LoadingState';
 import { MapAppErrorBoundary } from '@/app/components/MapAppErrorBoundary';
 import { LandingPage } from '@/features/landing/components/LandingPage';
+import { posthogOptions } from '@/features/analytics/posthogOptions';
 
 // Lazy so the landing page doesn't download the map app (mapbox-gl, plotly, …)
 // up front. The Hero preloads this same chunk in the background.
@@ -15,6 +16,9 @@ const App = lazy(() => import('@/app/App'));
 const POSTHOG_ENABLED = import.meta.env.VITE_PUBLIC_POSTHOG_ENABLED === 'true';
 const POSTHOG_KEY = import.meta.env.VITE_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = import.meta.env.VITE_PUBLIC_POSTHOG_HOST;
+const ENVIRONMENT = import.meta.env.VITE_PUBLIC_ENVIRONMENT as
+  | string
+  | undefined;
 const CONFERENCE_MODE = import.meta.env.VITE_PUBLIC_CONFERENCE_MODE === 'true';
 
 const isPostHogConfigured = Boolean(
@@ -22,15 +26,7 @@ const isPostHogConfigured = Boolean(
 );
 
 if (isPostHogConfigured) {
-  posthog.init(POSTHOG_KEY, {
-    api_host: POSTHOG_HOST,
-    // Client-side routing (/ → /map) needs history-based pageview capture.
-    capture_pageview: 'history_change',
-    autocapture: true,
-    session_recording: {
-      maskAllInputs: true,
-    },
-  });
+  posthog.init(POSTHOG_KEY, posthogOptions(POSTHOG_HOST, ENVIRONMENT));
 
   if (CONFERENCE_MODE) {
     posthog.group('conference', 'mmm7_2026');

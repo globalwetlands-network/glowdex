@@ -165,7 +165,9 @@ component ──▶ useQuery/useMutation hook ──▶ fetchX() in src/api/*.ts
 ## 5. Configuration & deployment
 
 - **Build/deploy:** `npm run build` (`tsc -b && vite build`) → `dist/`, published to GitHub
-  Pages by `.github/workflows/deploy-pages.yml` on push to `main`/`develop`. The Vite `base` is
+  Pages by `.github/workflows/deploy-pages.yml` on push to `main` (the live site). The test site
+  is built from `develop` by the separate `globalwetlands-network/mbcam-test` repo; see
+  CLAUDE.md → _Environments_. The Vite `base` is
   the Pages base path from the `PAGES_BASE_PATH` repo variable (unset/empty → `/glowdex/`; `/`
   for the root of a custom domain), read by `vite.config.ts` at build time.
 - **Env vars are build-time only.** All `VITE_` vars are read at build and baked into the
@@ -175,8 +177,10 @@ component ──▶ useQuery/useMutation hook ──▶ fetchX() in src/api/*.ts
   environment variable_ for the full checklist.
 - **Feature flags:** `VITE_PUBLIC_CONFERENCE_MODE`, `VITE_PUBLIC_FEATURE_AI_SUGGESTIONS`, and
   `VITE_GMW_LAYER_ENABLED` gate optional UI/behavior.
-- **Analytics:** PostHog (`posthog-js`) initialised in the app providers; disabled unless
-  `VITE_PUBLIC_POSTHOG_ENABLED=true`.
+- **Analytics:** PostHog (`posthog-js`) initialised in `src/main.tsx` with options from
+  `src/features/analytics/posthogOptions.ts`; disabled unless `VITE_PUBLIC_POSTHOG_ENABLED=true`.
+  A test build (`VITE_PUBLIC_ENVIRONMENT=test`) tags every event with `environment: test` via
+  PostHog's `before_send` hook.
 
 `.env.example` is the authoritative list of every variable.
 

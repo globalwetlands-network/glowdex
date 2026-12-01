@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - develop
   workflow_dispatch:
 
 permissions:
@@ -49,6 +48,10 @@ jobs:
           VITE_PUBLIC_POSTHOG_KEY: ${{ secrets.VITE_PUBLIC_POSTHOG_KEY }}
           VITE_PUBLIC_POSTHOG_HOST: ${{ vars.VITE_PUBLIC_POSTHOG_HOST }}
           VITE_PUBLIC_POSTHOG_ENABLED: ${{ vars.VITE_PUBLIC_POSTHOG_ENABLED }}
+          # GLO-243: "test" tags every PostHog event with environment: test. Always
+          # empty here so live can never carry the label, whatever repo Variables
+          # say; the mbcam-test repo sets it for its develop builds.
+          VITE_PUBLIC_ENVIRONMENT: ''
           VITE_PUBLIC_CONFERENCE_MODE: ${{ vars.VITE_PUBLIC_CONFERENCE_MODE }}
           VITE_PUBLIC_FEATURE_AI_SUGGESTIONS: ${{ vars.VITE_PUBLIC_FEATURE_AI_SUGGESTIONS }}
           # Canonical data store (GLO-176). REQUIRED after the GLO-185 cutover:
