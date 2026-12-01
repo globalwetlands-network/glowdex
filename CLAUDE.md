@@ -115,24 +115,22 @@ When you add a `VITE_` var:
 
 Miss step 3 or 4 and the build ships with the var empty/undefined.
 
-## Claude Code skills
+## Workflow
 
-Repo skills live in `.claude/skills/`. Three are available: **issue-spec** (draft a Linear
-issue from a rough idea), **pr-review** (check a diff against a Linear issue's Definition
-of Done), and **ship-pr** (review a pushed feature branch, open a PR against `develop` with the
-template filled in, and request a Copilot review). Type `/` in a Claude Code session to see and
-run them.
-
-## Git / branch naming
-
-- Branch from Linear issues: `feature/glo-<number>-<kebab-slug>` (or `chore/<slug>`).
-- PRs target `develop` (though `main` remains the repo's default branch). Fill out
-  `.github/pull_request_template.md`.
+- One Linear issue, one worktree, one branch, one PR. Create it with `git worktree add --no-track -b feature/glo-<number>-<kebab-slug> ~/Code/mbcam/worktrees/web-glo-<number> origin/develop` (or `chore/<slug>`). Without `--no-track`, a push can land on `develop`.
+- Start in plan mode. Build only after the plan is approved.
+- When the work is done: run test, lint and type-check, and stop if anything fails. Then commit with a Conventional Commits message, e.g. `feat(ai): context bundle loader (GLO-233)`, and push with `git push -u origin HEAD`.
+- Then run `/pr-review` against the Linear issue's Definition of Done, then `/ship-pr`.
+- Sessions may commit and push their own feature branch. Never merge, never push to `develop` or `main`, never force-push. The maintainer merges.
+- After Copilot has reviewed (usually a few minutes), the maintainer asks for `/copilot-comments`.
+- PRs target `develop` (though `main` remains the default branch). Fill out `.github/pull_request_template.md`.
 - **Release PRs (`develop` → `main`) must use "Create a merge commit", never squash.** A squash
   leaves `main` with a commit `develop` doesn't have, so the next release PR conflicts on every
   file touched since (this happened after #60). If it does happen, merge `main` back into
   `develop` with a real merge commit, resolving to `develop`'s side once you've confirmed `main`
   has no unique content.
-- When creating a branch from a remote ref, use `git switch --no-track -c <branch> origin/develop`.
-  Without `--no-track` the new branch's upstream is `develop`, and a push can land on `develop` directly.
-- **Never run git commit/push here** — the maintainer commits and pushes manually.
+
+## Claude Code skills
+
+- Repo skills (`.claude/skills/`): `issue-spec` (draft a Linear issue), `pr-review` (check a diff against the issue's Definition of Done).
+- Personal skills (`~/.claude/skills/`, available in every repo): `ship-pr` (self-review with `/code-review`, open the PR, request a Copilot review) and `copilot-comments` (check Copilot's comments, propose fixes and replies). `ship-pr` needs `/code-review` installed at user level.
