@@ -115,6 +115,27 @@ When you add a `VITE_` var:
 
 Miss step 3 or 4 and the build ships with the var empty/undefined.
 
+## Environments
+
+|                 | Live                           | Test                                                                 |
+| --------------- | ------------------------------ | -------------------------------------------------------------------- |
+| Address         | [mbcam.org](https://mbcam.org) | https://globalwetlands-network.github.io/mbcam-test/                 |
+| Frontend source | `main` of `glowdex`            | `develop` of `glowdex`, built by `globalwetlands-network/mbcam-test` |
+| API             | `glowdex-api-prod`             | `glowdex-api-develop`                                                |
+| Data bucket     | `mbcam-data-public`            | `mbcam-data-test`                                                    |
+
+- **Live** deploys from `main` only: `deploy-pages.yml` triggers on `main`, and the
+  `github-pages` environment only accepts `main`.
+- **Test** is built by the separate `mbcam-test` repo (deploy keys are disabled in the
+  organisation, so it builds itself). It rebuilds from `develop` every 15 minutes; to deploy
+  now, run `gh workflow run deploy.yml -R globalwetlands-network/mbcam-test`. Its build vars
+  are set in `mbcam-test`'s own Actions settings and `deploy.yml`, so a new `VITE_` var
+  needs adding there too for the test site to get it.
+- **Analytics label:** a build with `VITE_PUBLIC_ENVIRONMENT=test` adds `environment: test`
+  to every PostHog event (`src/features/analytics/posthogOptions.ts`); unset on live, where
+  events are unchanged. Turn PostHog on for the test site (`VITE_PUBLIC_POSTHOG_ENABLED` in
+  `mbcam-test`) only once its build sets this label.
+
 ## Workflow
 
 - One Linear issue, one worktree, one branch, one PR. Create it with `git worktree add --no-track -b feature/glo-<number>-<kebab-slug> ~/Code/mbcam/worktrees/web-glo-<number> origin/develop` (or `chore/<slug>`). Without `--no-track`, a push can land on `develop`.
