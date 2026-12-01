@@ -2,39 +2,19 @@ import { useMemo } from 'react';
 import type { FillLayerSpecification, LineLayerSpecification } from 'mapbox-gl';
 import { Layer, Source } from 'react-map-gl';
 
-import type { TypologyMap } from '@/data/types/cluster.types';
+import type { ProfileScheme } from '@/data/scheme';
+import { createColorExpression } from '../utils/colorExpression';
 import type { GridGeoJSON } from '@/data/types/geo.types';
 
 interface GridLayerProps {
   geojson: GridGeoJSON;
-  typologies: TypologyMap;
+  profileScheme: ProfileScheme;
   hoveredCellId: number | null;
   selectedCellId: number | null;
-  typologyScale?: 'scale5' | 'scale18';
+  typologyScale: number;
 }
 
 type MapboxExpression = unknown[];
-
-/**
- * Creates a Mapbox match expression for typology colors
- * Maps cluster IDs to their corresponding fill colors
- */
-export function createColorExpression(
-  typologies: TypologyMap,
-  typologyScale: 'scale5' | 'scale18',
-): MapboxExpression {
-  const scale = typologies[typologyScale];
-  const matchExpression: MapboxExpression = ['match', ['get', 'cluster']];
-
-  Object.values(scale).forEach((cluster) => {
-    matchExpression.push(cluster.id);
-    matchExpression.push(cluster.fillColor);
-  });
-
-  matchExpression.push('rgba(0,0,0,0)'); // Default transparent
-
-  return matchExpression;
-}
 
 /**
  * Creates a Mapbox filter expression for highlighted cells
@@ -61,13 +41,13 @@ function createHighlightFilter(
  */
 export function GridLayer({
   geojson,
-  typologies,
+  profileScheme,
   hoveredCellId,
   selectedCellId,
-  typologyScale = 'scale5',
+  typologyScale,
 }: GridLayerProps) {
   const fillPaint: FillLayerSpecification['paint'] = useMemo(() => {
-    const colorExpression = createColorExpression(typologies, typologyScale);
+    const colorExpression = createColorExpression(profileScheme, typologyScale);
 
     return {
       'fill-color': [
@@ -78,7 +58,7 @@ export function GridLayer({
       ],
       'fill-outline-color': 'rgba(0,0,0,0.1)',
     } as FillLayerSpecification['paint'];
-  }, [typologies, typologyScale]);
+  }, [profileScheme, typologyScale]);
 
   const highlightPaint: LineLayerSpecification['paint'] = {
     'line-color': '#000000',

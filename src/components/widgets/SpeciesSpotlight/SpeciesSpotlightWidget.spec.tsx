@@ -5,7 +5,6 @@ import { SpeciesSpotlightWidget } from './SpeciesSpotlightWidget';
 import { useSpeciesConfig } from '@/api/hooks/useSpeciesConfig';
 import type { SpeciesConfigResponse } from '@/api/species';
 import type { EnrichedGridCell } from '@/app/types/app.types';
-import type { TypologyMap } from '@/data/types/cluster.types';
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 //
@@ -93,8 +92,8 @@ function setConfig(species: SpeciesConfigResponse[] | undefined) {
 const baseProps = {
   onSpeciesLayerToggle: vi.fn(),
   partners: [],
-  typologies: {} as TypologyMap,
-  currentScale: 'scale5' as const,
+  scheme: null,
+  currentScale: 5,
   onNavigateToAnalysis: vi.fn(),
 };
 

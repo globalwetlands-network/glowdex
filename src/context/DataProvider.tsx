@@ -49,7 +49,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     return {
       gridCells: scienceData.gridCells,
-      typologies: scienceData.typologies,
+      profileScheme: scienceData.profileScheme,
       geojson: scienceData.geojson,
       indicators: indicatorData.indicators,
       dimensions: indicatorData.dimensions,
@@ -62,7 +62,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [
     scienceData.gridCells,
-    scienceData.typologies,
+    scienceData.profileScheme,
     scienceData.geojson,
     scienceData.isLoading,
     scienceData.error,

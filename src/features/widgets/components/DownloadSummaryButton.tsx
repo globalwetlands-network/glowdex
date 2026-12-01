@@ -6,6 +6,7 @@ import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { AIStatisticalIndicatorSummary } from '@/api/types';
 import type { SpeciesConfigResponse } from '@/api/species';
 import type { PartnerResponse } from '@/api/partners';
+import type { ProfileScheme } from '@/data/scheme';
 
 import { buildCellSummary } from '../utils/buildCellSummary';
 import { getRegionSpecies } from '../utils/getRegionSpecies';
@@ -13,7 +14,8 @@ import { generateCellSummaryPdf } from '../utils/generateCellSummaryPdf';
 
 interface DownloadSummaryButtonProps {
   selectedCell: EnrichedGridCell;
-  scale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  scale: number;
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
   species: SpeciesConfigResponse[];
   partners: PartnerResponse[];
@@ -28,6 +30,7 @@ interface DownloadSummaryButtonProps {
  */
 export function DownloadSummaryButton({
   selectedCell,
+  scheme,
   scale,
   statisticalSummaries,
   species,
@@ -50,6 +53,7 @@ export function DownloadSummaryButton({
       const generatedDate = new Date().toISOString().slice(0, 10);
       const summary = buildCellSummary({
         cell: selectedCell,
+        scheme,
         scale,
         statisticalSummaries,
         species: regionSpecies,
@@ -60,7 +64,8 @@ export function DownloadSummaryButton({
         posthog?.capture('cell_summary_downloaded', {
           cell_id: String(selectedCell.id),
           country: selectedCell.country ?? null,
-          typology_scale: scale,
+          // Same `scale<N>` values as before the scale became a number.
+          typology_scale: `scale${scale}`,
           indicator_count: summary.indicators.length,
           species_count: summary.species.length,
         });

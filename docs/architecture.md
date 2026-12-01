@@ -78,7 +78,7 @@ the video has a keyboard-operable pause button. File sizes and encode commands a
 
 `src/app/` is the composition root. `AppProviders.tsx` wraps the tree (React Query client,
 PostHog, context). `App.tsx` + `AppLayout.tsx` lay out the map alongside the side/mobile
-panels. App-level hooks (`useSelectedCell`, `useTypologyScale`, `useMobilePanel`, …) hold the
+panels. App-level hooks (`useSelectedCell`, `useActiveScale`, `useMobilePanel`, …) hold the
 top-level interaction state and pass it down to the map and widgets as props.
 
 ---
@@ -99,8 +99,22 @@ Because layers are React components driven by props, there's no imperative map m
 change what's drawn, change the data/props feeding the expressions. Adding a new layer means
 adding another `<Source>`/`<Layer>` pair, not touching a central map-setup function.
 
-The typology scale toggles between `scale5` (5 clusters) and `scale18` (18 clusters); the
-selected scale flows from app state into the color expression.
+### Profile scheme
+
+Profile names, colours and descriptions come from the dataset, as a `ProfileScheme` keyed by
+the manifest's `scales[]` (`src/data/scheme/`). `resolveProfileScheme` builds it once at load:
+
+- **Bundle** (the manifest has a `context_path`): profiles come from
+  `<context_path>model/profiles.csv`, with colours used as given. A 7-profile dataset lists
+  `scales: [7]` and reads `cluster_7` from `all-clusters.csv`.
+- **Legacy** (no `context_path`): `legacyScheme.ts`, the only module that knows the Sievers
+  et al. (2021) 5- and 18-typology definitions, builds profiles from the `cluster_<N>`/`hex_<N>`
+  columns.
+
+A cell's profile at a scale is `cell.clusters[scale]`. `filterState.typologyScale` is the
+user's pick, or `null` for the default (`scales[0]`); `useActiveScale` resolves it, and the
+active scale flows from app state into the colour expression. The scale toggle renders only
+when the dataset lists more than one scale.
 
 ---
 
@@ -186,8 +200,14 @@ loader ──▶ datasetClient.fetchAsset('grid-items.csv') ──▶ VITE_DATA_
 - **Versioned bundle (behind the manifest).** `datasetClient` resolves `manifest.json` once
   (cached for the session), reads its `path` + `dataset_version`, and loads the immutable
   bundle assets — `grid-items.csv`, `grid-items-residuals.csv`, `all-clusters.csv`,
-  `grid.geojson`, `indicator-labels.json` — from `${store}/${manifest.path}/`. The resolved
-  `dataset_version` drives the landing page footer's version line and the backend-skew check.
+  `grid.geojson`, and (legacy only) `indicator-labels.json` — from `${store}/${manifest.path}/`.
+  The resolved `dataset_version` drives the landing page footer's version line and the
+  backend-skew check.
+- **Context bundle (when the manifest has `context_path`).** `datasetClient.fetchContext`
+  reads `model/profiles.csv` (the profile scheme) and `model/indicators.csv` (indicator
+  definitions, in place of `indicator-labels.json`) from `${store}/${manifest.context_path}`,
+  which is relative to the store root. A `habitat_scope: mangrove` dataset has no presence
+  columns in `all-clusters.csv`; its cells count as mangrove.
 - **Local monitoring data (fixed path).** `local-sites.csv`, `local-observations.csv`, and
   `local-meta.json` are served from a fixed `${store}/local/` path on their own monthly
   cadence — **not** behind the manifest.

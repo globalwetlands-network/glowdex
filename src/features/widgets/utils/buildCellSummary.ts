@@ -1,7 +1,11 @@
 import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { AIStatisticalIndicatorSummary } from '@/api/types';
 import type { SpeciesConfigResponse } from '@/api/species';
-import { TYPOLOGY_5_INFO } from '@/data/constants/typology.constants';
+import {
+  getCellProfileId,
+  getProfile,
+  type ProfileScheme,
+} from '@/data/scheme';
 import { CONSERVATION_STATUS_INFO } from '@/data/speciesSpotlight';
 import { formatCoordinate } from '@/utils/coordinates';
 import { getInterpretation, indicatorLabel } from './indicatorStats';
@@ -19,7 +23,11 @@ export interface CellSummaryTypology {
   number: number;
   name: string | null;
   description: string | null;
-  scale: 'scale5' | 'scale18';
+  scale: number;
+  /** Profile term of the dataset's scheme, e.g. `Typology`. */
+  term: string;
+  /** Where unnamed profiles are described, e.g. `Sievers et al. (2021)`. */
+  sourceLabel: string | null;
 }
 
 export interface CellSummaryIndicator {
@@ -55,16 +63,13 @@ export interface CellSummary {
 
 export interface BuildCellSummaryInput {
   cell: EnrichedGridCell;
-  scale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  scale: number;
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
   species: SpeciesConfigResponse[];
   /** ISO date string; injected so the builder stays pure/testable. */
   generatedDate: string;
 }
-
-const TYPOLOGY_SOURCE =
-  'Sievers et al. (2021), Ecological Indicators 131:108141, ' +
-  'https://doi.org/10.1016/j.ecolind.2021.108141';
 
 /**
  * Assembles a structured, export-ready summary of a selected grid cell
@@ -79,19 +84,24 @@ const TYPOLOGY_SOURCE =
  */
 export function buildCellSummary({
   cell,
+  scheme,
   scale,
   statisticalSummaries,
   species,
   generatedDate,
 }: BuildCellSummaryInput): CellSummary {
-  const clusterId = (scale === 'scale5' ? cell.cluster5 : cell.cluster18) ?? 0;
+  const clusterId = getCellProfileId(cell, scale) ?? 0;
+  const profile = getProfile(scheme, scale, clusterId);
+  const term = scheme?.term ?? 'Typology';
+  const termLower = term.toLowerCase();
 
-  const typologyInfo = scale === 'scale5' ? TYPOLOGY_5_INFO[clusterId] : null;
   const typology: CellSummaryTypology = {
     number: clusterId,
-    name: typologyInfo?.name ?? null,
-    description: typologyInfo?.description ?? null,
+    name: profile?.name ?? null,
+    description: profile?.description ?? profile?.shortDescription ?? null,
     scale,
+    term,
+    sourceLabel: scheme?.citation?.label ?? null,
   };
 
   // Only treat coordinates as available when a complete lat/lng pair
@@ -134,14 +144,17 @@ export function buildCellSummary({
 
   const caveat =
     `Indicator values and percentiles are relative to this location's ` +
-    `typology (Typology ${clusterId}), not global absolutes. A percentile ` +
+    `${termLower} (${term} ${clusterId}), not global absolutes. A percentile ` +
     `of 90, for example, means the value is higher than 90% of coastal ` +
-    `wetland cells within the same typology group. These numbers will be ` +
-    `misread if taken out of their typology context.`;
+    `wetland cells within the same ${termLower} group. These numbers will be ` +
+    `misread if taken out of their ${termLower} context.`;
 
+  const source = scheme?.citation
+    ? `${term} classification from ${scheme.citation.reference}, ${scheme.citation.url}. `
+    : '';
   const citation =
     `MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). ` +
-    `Typology classification from ${TYPOLOGY_SOURCE}. ` +
+    source +
     `Summary generated ${generatedDate}.`;
 
   return {

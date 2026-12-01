@@ -7,7 +7,7 @@ MBCAM is an interactive scientific interpretation tool for exploring the **Globa
 It allows users to:
 
 - Explore global grid-based coastal wetland data
-- View ecological typologies (5 or 18 groups)
+- View ecological typologies or condition profiles, as defined by the dataset
 - Compare grid cells within typologies
 - Interpret indicator distributions visually
 
@@ -88,7 +88,7 @@ Heavy computations are intentionally kept out of context to avoid unnecessary gl
 
 ## 3. How the App Works (User-Level)
 
-1. Select typology scale (5 or 18 groups).
+1. Select typology scale, when the dataset has more than one (the legacy dataset has 5 or 18 groups).
 2. Select habitat types (mangrove, saltmarsh, seagrass).
 3. Click a grid cell (100 × 100 km resolution).
 4. View typology characteristics and indicator distributions.

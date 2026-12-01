@@ -15,9 +15,3 @@ export const QUANTILE_CONFIG = {
   STEP: 0.05,
   DEFAULT: 0.25,
 } as const;
-
-/** Typology scale mappings */
-export const TYPOLOGY_SCALE_MAP = {
-  scale5: 5,
-  scale18: 18,
-} as const;

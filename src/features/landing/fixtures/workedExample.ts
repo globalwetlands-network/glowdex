@@ -22,7 +22,8 @@ import {
   type IndicatorRaw,
 } from '@/data/loaders/loadIndicators';
 import { deriveLocalWetlands } from '@/data/transforms/deriveLocalWetlands';
-import { deriveTypologies } from '@/data/transforms/deriveTypologies';
+import { buildLegacyScheme } from '@/data/scheme/legacyScheme';
+import { getCellProfileId, getProfile } from '@/data/scheme';
 import { joinGridData } from '@/data/transforms/joinGridWithClusters';
 import type { ClusterRaw } from '@/data/types/cluster.types';
 import type {
@@ -35,10 +36,16 @@ import snapshot from './workedExample.json';
 
 const clusterRows = snapshot.clusterRows as ClusterRaw[];
 
+/** The snapshot is of the legacy dataset (scales 5 and 18). */
+export const EXAMPLE_SCHEME = buildLegacyScheme(clusterRows);
+/** Scale the landing widgets show: the dataset default. */
+export const EXAMPLE_SCALE = EXAMPLE_SCHEME.scales[0];
+
 const [joinedCell] = joinGridData(
   [snapshot.gridItem],
   [snapshot.residuals],
   clusterRows.filter((row) => Number(row.ID) === snapshot.gridItem.id),
+  { scales: EXAMPLE_SCHEME.scales },
 );
 
 export const EXAMPLE_TILE_ID = snapshot.meta.tileId;
@@ -50,13 +57,15 @@ export const EXAMPLE_CELL: EnrichedGridCell = {
   centerCoords: getFeatureCenterCoords(snapshot.feature as Feature),
 };
 
-export const EXAMPLE_TYPOLOGIES = deriveTypologies(clusterRows);
-
-/** The example tile's polygon and scale-5 typology colour (for map overlays). */
+/** The example tile's polygon and default-scale typology colour (for map overlays). */
 export const EXAMPLE_TILE = {
   geometry: snapshot.feature.geometry as Geometry,
   color:
-    EXAMPLE_TYPOLOGIES.scale5[EXAMPLE_CELL.cluster5 ?? 0]?.color ?? '#0a5c47',
+    getProfile(
+      EXAMPLE_SCHEME,
+      EXAMPLE_SCALE,
+      getCellProfileId(EXAMPLE_CELL, EXAMPLE_SCALE),
+    )?.color ?? '#0a5c47',
 };
 
 type IndicatorKey = keyof typeof snapshot.cellValues;

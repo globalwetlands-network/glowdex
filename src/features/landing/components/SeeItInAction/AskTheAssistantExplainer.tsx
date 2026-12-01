@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { BetaBadge } from '@/components/shared/BetaBadge';
 import {
   EXAMPLE_CELL,
+  EXAMPLE_SCALE,
   EXAMPLE_INDICATOR_PERCENTILES,
   EXAMPLE_QUOTE,
   EXAMPLE_LOCAL_SITE,
@@ -57,7 +58,7 @@ const STEP_CARDS = [
           // Runtime typology colour — not expressible as a static class.
           style={{ backgroundColor: EXAMPLE_TILE.color }}
         />
-        Condition profile {EXAMPLE_CELL.cluster5}
+        Condition profile {EXAMPLE_CELL.clusters[EXAMPLE_SCALE]}
       </span>
     </div>
   </Card>,

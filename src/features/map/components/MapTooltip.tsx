@@ -1,18 +1,27 @@
 import { memo } from 'react';
+import { getCellProfileId } from '@/data/scheme';
 import type { RichGridCell } from '@/data/types/grid.types';
 
 interface MapTooltipProps {
   x: number;
   y: number;
   cell: RichGridCell | undefined;
-  typologyScale: 'scale5' | 'scale18';
+  typologyScale: number;
+  /** Profile term of the dataset's scheme, e.g. `Typology`. */
+  term?: string;
 }
 
-function MapTooltip({ x, y, cell, typologyScale = 'scale5' }: MapTooltipProps) {
+function MapTooltip({
+  x,
+  y,
+  cell,
+  typologyScale,
+  term = 'Typology',
+}: MapTooltipProps) {
   if (!cell) return null;
 
-  const clusterId = typologyScale === 'scale5' ? cell.cluster5 : cell.cluster18;
-  const label = 'Typology';
+  const clusterId = getCellProfileId(cell, typologyScale);
+  const label = term;
 
   return (
     <div

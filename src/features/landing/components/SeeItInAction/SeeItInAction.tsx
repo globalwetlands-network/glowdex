@@ -17,7 +17,8 @@ import {
   EXAMPLE_LOCAL_SITE_CONTEXT,
   EXAMPLE_LOCAL_UPDATED,
   EXAMPLE_TILE,
-  EXAMPLE_TYPOLOGIES,
+  EXAMPLE_SCALE,
+  EXAMPLE_SCHEME,
   EXAMPLE_HIGHLIGHTS,
   EXAMPLE_INSIGHTS,
 } from '../../fixtures/workedExample';
@@ -102,7 +103,13 @@ function renderExample(target: ExampleTarget, mode: ExampleMode): ReactNode {
           longitude={longitude}
           tile={EXAMPLE_TILE}
         >
-          <MapTooltip x={0} y={0} cell={EXAMPLE_CELL} typologyScale="scale5" />
+          <MapTooltip
+            x={0}
+            y={0}
+            cell={EXAMPLE_CELL}
+            typologyScale={EXAMPLE_SCALE}
+            term={EXAMPLE_SCHEME.term}
+          />
         </ExampleMapBackdrop>
       );
     }
@@ -111,8 +118,8 @@ function renderExample(target: ExampleTarget, mode: ExampleMode): ReactNode {
         <div className={PANEL_CLASS}>
           <SelectionPanel
             selectedCell={EXAMPLE_CELL}
-            typologies={EXAMPLE_TYPOLOGIES}
-            currentScale="scale5"
+            scheme={EXAMPLE_SCHEME}
+            currentScale={EXAMPLE_SCALE}
           />
         </div>
       );

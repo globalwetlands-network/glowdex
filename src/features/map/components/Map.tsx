@@ -5,7 +5,7 @@ import type { MapRef, MapMouseEvent, MapTouchEvent } from 'react-map-gl';
 import { SearchBox } from '@mapbox/search-js-react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
-import type { TypologyMap } from '@/data/types/cluster.types';
+import { getCellProfileId, type ProfileScheme } from '@/data/scheme';
 import type { GridGeoJSON } from '@/data/types/geo.types';
 import type { RichGridCell } from '@/data/types/grid.types';
 import type { ObservationPoint } from '@/api/species';
@@ -37,11 +37,12 @@ interface MapProps {
   allGridCells: RichGridCell[];
   filteredGridCells: RichGridCell[];
   geojson: GridGeoJSON;
-  typologies: TypologyMap;
+  profileScheme: ProfileScheme;
   selectedCellId: number | null;
   selectedCell: EnrichedGridCell | null;
   onCellSelect: (id: number | null) => void;
-  typologyScale?: 'scale5' | 'scale18';
+  /** Active typology scale (a value of `profileScheme.scales`). */
+  typologyScale: number;
   activeObservations: ObservationPoint[];
   activeSpeciesId: string;
   activeSpeciesName: string;
@@ -115,7 +116,7 @@ function enrichGeoJsonFeatures(
   geojson: GridGeoJSON,
   allGridCells: RichGridCell[],
   filteredGridCells: RichGridCell[],
-  typologyScale: 'scale5' | 'scale18',
+  typologyScale: number,
 ): GridGeoJSON {
   if (!allGridCells.length) {
     return { ...geojson, features: [] };
@@ -135,8 +136,7 @@ function enrichGeoJsonFeatures(
       const cell = allCellMap.get(id);
 
       if (cell) {
-        const cluster =
-          typologyScale === 'scale5' ? cell.cluster5 : cell.cluster18;
+        const cluster = getCellProfileId(cell, typologyScale);
         acc.push({
           ...feature,
           properties: {
@@ -192,10 +192,10 @@ export function GridMap({
   allGridCells,
   filteredGridCells,
   geojson,
-  typologies,
+  profileScheme,
   selectedCellId,
   selectedCell,
-  typologyScale = 'scale5',
+  typologyScale,
   onCellSelect,
   activeObservations,
   activeSpeciesId,
@@ -455,6 +455,8 @@ export function GridMap({
     [allGridCells, isGlobal],
   );
 
+  const defaultScale = profileScheme.scales[0];
+
   const handleTouchEnd = useCallback(
     (evt: MapTouchEvent) => {
       const elapsed = performance.now() - touchStartTime.current;
@@ -512,7 +514,11 @@ export function GridMap({
             posthog?.capture('tile_long_press_shown', {
               cell_id: String(touchedCell.current.id),
               country: touchedCell.current.country,
-              cluster5: touchedCell.current.cluster5,
+              // Default-scale profile id (`cluster5` on the legacy dataset).
+              [`cluster${defaultScale}`]: getCellProfileId(
+                touchedCell.current,
+                defaultScale,
+              ),
               is_mobile: true,
             });
           } catch (error) {
@@ -525,7 +531,7 @@ export function GridMap({
         }
       }
     },
-    [posthog],
+    [posthog, defaultScale],
   );
 
   const handleTouchCancel = useCallback(() => {
@@ -819,7 +825,7 @@ export function GridMap({
         {isGlobal && (
           <GridLayer
             geojson={filteredGeoJson}
-            typologies={typologies}
+            profileScheme={profileScheme}
             hoveredCellId={hoveredCellId}
             selectedCellId={selectedCellId}
             typologyScale={typologyScale}
@@ -906,6 +912,7 @@ export function GridMap({
               y={longPressTileInfo.y}
               cell={longPressTileInfo.cell}
               typologyScale={typologyScale}
+              term={profileScheme.term}
             />
           )}
 
@@ -950,6 +957,7 @@ export function GridMap({
               y={hoverInfo.y}
               cell={hoveredCell}
               typologyScale={typologyScale}
+              term={profileScheme.term}
             />
           )}
       </MapGL>

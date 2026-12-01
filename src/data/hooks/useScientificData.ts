@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { GridGeoJSON } from '../types/geo.types';
 import type { RichGridCell } from '../types/grid.types';
-import type { TypologyMap } from '../types/cluster.types';
+import type { ProfileScheme } from '../scheme';
 import { scientificDataCache } from '../preload';
 
 /**
@@ -11,7 +11,7 @@ import { scientificDataCache } from '../preload';
 interface ScientificData {
   isLoading: boolean;
   gridCells: RichGridCell[];
-  typologies: TypologyMap | null;
+  profileScheme: ProfileScheme | null;
   geojson: GridGeoJSON | null;
   /**
    * Load failure, or null when loading/loaded. Scientific data is critical:
@@ -57,7 +57,7 @@ export function useScientificData(): ScientificData {
       : {
           isLoading: true,
           gridCells: [],
-          typologies: null,
+          profileScheme: null,
           geojson: null,
           error: null,
         };

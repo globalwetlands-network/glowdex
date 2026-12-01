@@ -5,10 +5,8 @@ import type { ClusterRaw } from '../types/cluster.types';
 /**
  * Loads all typology cluster definitions from CSV
  *
- * Reads cluster metadata including:
- * - Cluster IDs and names
- * - Fill and stroke colors for map visualization
- * - Typology scale associations (5 or 18 clusters)
+ * Reads one row per grid cell: a `cluster_<N>` id per published scale, the
+ * legacy `hex_<N>` colours where present, and habitat presence flags.
  *
  * @returns Promise resolving to array of raw cluster definitions
  *

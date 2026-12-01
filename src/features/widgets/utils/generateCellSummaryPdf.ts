@@ -139,22 +139,23 @@ export async function generateCellSummaryPdf(
   labelValue('Tile ID', String(summary.location.tileId));
 
   // --- Typology ---
-  heading('Typology');
+  const { term, sourceLabel } = summary.typology;
+  const termLower = term.toLowerCase();
+  heading(term);
   if (summary.typology.name) {
-    labelValue(
-      'Typology',
-      `${summary.typology.number} — ${summary.typology.name}`,
-    );
+    labelValue(term, `${summary.typology.number} — ${summary.typology.name}`);
     if (summary.typology.description) {
       paragraph(summary.typology.description);
     }
   } else {
-    labelValue('Typology', String(summary.typology.number));
-    paragraph(
-      'Full typology descriptions for the 18-typology scale are available ' +
-        'in Sievers et al. (2021).',
-      { italic: true, color: [110, 110, 110] },
-    );
+    labelValue(term, String(summary.typology.number));
+    if (sourceLabel) {
+      paragraph(
+        `Full ${termLower} descriptions for the ${summary.typology.scale}-${termLower} scale are available ` +
+          `in ${sourceLabel}.`,
+        { italic: true, color: [110, 110, 110] },
+      );
+    }
   }
 
   // --- Indicators ---

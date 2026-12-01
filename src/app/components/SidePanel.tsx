@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Filter, MapPin, BarChart2, Leaf } from 'lucide-react';
 import { CrabIcon } from '@/components/icons/CrabIcon';
 
-import type { TypologyMap } from '@/data/types/cluster.types';
+import { getCellProfileId, type ProfileScheme } from '@/data/scheme';
 import type { FilterState } from '@/features/widgets/types/filter.types';
 import type { EnrichedGridCell } from '../types/app.types';
 import type { DistributionsByDimension } from '@/features/widgets/types/indicator.types';
@@ -36,7 +36,9 @@ interface SidePanelProps {
   onFilterChange: (state: FilterState) => void;
   selectedCell: EnrichedGridCell | null;
   onClearSelection: () => void;
-  typologies: TypologyMap;
+  profileScheme: ProfileScheme | null;
+  /** Typology scale on show: the user's pick or the dataset default. */
+  activeScale: number;
   distributions: DistributionsByDimension;
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
   isLoading: boolean;
@@ -84,7 +86,8 @@ export function SidePanel({
   onFilterChange,
   selectedCell,
   onClearSelection,
-  typologies,
+  profileScheme,
+  activeScale,
   distributions,
   statisticalSummaries,
   isLoading,
@@ -237,7 +240,8 @@ export function SidePanel({
                       </button>
                       <DownloadSummaryButton
                         selectedCell={selectedCell}
-                        scale={filterState.typologyScale}
+                        scheme={profileScheme}
+                        scale={activeScale}
                         statisticalSummaries={statisticalSummaries}
                         species={speciesConfig}
                         partners={partners}
@@ -245,8 +249,8 @@ export function SidePanel({
                     </div>
                     <SelectionPanel
                       selectedCell={selectedCell}
-                      typologies={typologies}
-                      currentScale={filterState.typologyScale}
+                      scheme={profileScheme}
+                      currentScale={activeScale}
                     />
                   </CollapsibleSection>
                 </div>
@@ -263,18 +267,17 @@ export function SidePanel({
                     defaultOpen={true}
                     childrenClassName="pt-2 block animate-in fade-in slide-in-from-top-1"
                   >
-                    <FilterControls
-                      filterState={filterState}
-                      onFilterChange={onFilterChange}
-                      typologies={typologies}
-                      activeClusterId={
-                        selectedCell
-                          ? ((filterState.typologyScale === 'scale5'
-                              ? selectedCell.cluster5
-                              : selectedCell.cluster18) ?? undefined)
-                          : undefined
-                      }
-                    />
+                    {profileScheme && (
+                      <FilterControls
+                        filterState={filterState}
+                        onFilterChange={onFilterChange}
+                        scheme={profileScheme}
+                        activeClusterId={getCellProfileId(
+                          selectedCell,
+                          activeScale,
+                        )}
+                      />
+                    )}
                   </CollapsibleSection>
                 </div>
               </div>
@@ -345,8 +348,8 @@ export function SidePanel({
           onViewLocalData={onViewLocalData}
           scrollToPartnerSignal={scrollToPartnerSignal}
           suppressAutoFlyTo={!!selectedSiteId}
-          typologies={typologies}
-          currentScale={filterState.typologyScale}
+          scheme={profileScheme}
+          currentScale={activeScale}
           onNavigateToAnalysis={() => onTabChange('analysis')}
         />
       </div>

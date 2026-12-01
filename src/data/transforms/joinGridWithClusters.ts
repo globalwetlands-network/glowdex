@@ -11,6 +11,17 @@ function parseHabitatPresence(value: string | undefined): boolean {
   return value === '1';
 }
 
+/** What the join needs to know about the dataset. */
+export interface JoinOptions {
+  /** Scales whose `cluster_<N>` column is read into `cell.clusters[N]`. */
+  scales: number[];
+  /**
+   * The manifest's `habitat_scope`. A `mangrove` dataset has no presence
+   * columns; its cells count as mangrove.
+   */
+  habitatScope?: string;
+}
+
 /**
  * Safely parses cluster ID from string to number
  *
@@ -34,6 +45,7 @@ function parseClusterId(value: string | undefined): number | undefined {
  * @param gridItems - Basic grid cell metadata
  * @param residuals - Indicator residual values per cell
  * @param rawClusters - Cluster assignments (one row per grid cell)
+ * @param options - Scales to read and the dataset's habitat scope
  * @returns Array of enriched grid cells with all joined data
  *
  * @remarks Assumptions:
@@ -43,16 +55,19 @@ function parseClusterId(value: string | undefined): number | undefined {
  *
  * @example
  * ```ts
- * const richCells = joinGridData(gridItems, residuals, rawClusters);
+ * const richCells = joinGridData(gridItems, residuals, rawClusters, { scales: [5, 18] });
  * const cell = richCells[0];
- * console.log(cell.cluster5, cell.mangroves, cell.residuals);
+ * console.log(cell.clusters[5], cell.mangroves, cell.residuals);
  * ```
  */
 export function joinGridData(
   gridItems: GridItem[],
   residuals: Residuals[],
   rawClusters: ClusterRaw[],
+  { scales, habitatScope }: JoinOptions,
 ): RichGridCell[] {
+  const mangroveOnly = habitatScope === 'mangrove';
+
   // Build lookup maps for O(1) access during join
   const residualsMap = new Map<number, Record<string, number>>();
   residuals.forEach((r) => residualsMap.set(r.id, r.values));
@@ -73,9 +88,16 @@ export function joinGridData(
     return {
       ...item,
       residuals: residualValues,
-      cluster5: parseClusterId(clusterInfo?.cluster_5),
-      cluster18: parseClusterId(clusterInfo?.cluster_18),
-      mangroves: parseHabitatPresence(clusterInfo?.mang_presence),
+      clusters: Object.fromEntries(
+        scales.map((scale) => [
+          scale,
+          parseClusterId(clusterInfo?.[`cluster_${scale}`]),
+        ]),
+      ),
+      mangroves:
+        mangroveOnly && clusterInfo?.mang_presence === undefined
+          ? true
+          : parseHabitatPresence(clusterInfo?.mang_presence),
       saltmarsh: parseHabitatPresence(clusterInfo?.salt_presence),
       seagrass: parseHabitatPresence(clusterInfo?.seag_presence),
     };

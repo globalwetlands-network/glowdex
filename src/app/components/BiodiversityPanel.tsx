@@ -11,7 +11,7 @@ import { usePostHog } from 'posthog-js/react';
 import type { ObservationPoint } from '@/api/species';
 import type { EnrichedGridCell } from '@/app/types/app.types';
 import type { LocalSite } from '@/data/types/local-wetlands.types';
-import type { TypologyMap } from '@/data/types/cluster.types';
+import type { ProfileScheme } from '@/data/scheme';
 import { useScrollToSignal } from '@/app/hooks/useScrollToSignal';
 import { SpeciesSpotlightWidget } from '@/components/widgets/SpeciesSpotlight';
 import { PartnerWidget } from '@/components/widgets/Partner';
@@ -37,8 +37,8 @@ interface BiodiversityPanelProps {
   onViewLocalData: (siteId: string) => void;
   scrollToPartnerSignal?: number;
   suppressAutoFlyTo?: boolean;
-  typologies: TypologyMap;
-  currentScale: 'scale5' | 'scale18';
+  scheme: ProfileScheme | null;
+  currentScale: number;
   onNavigateToAnalysis: () => void;
   /**
    * Workflow mode (GLO-207). Local mode keeps every widget but hides the
@@ -63,7 +63,7 @@ export function BiodiversityPanel({
   onViewLocalData,
   scrollToPartnerSignal,
   suppressAutoFlyTo,
-  typologies,
+  scheme,
   currentScale,
   onNavigateToAnalysis,
   mode = 'global',
@@ -90,7 +90,7 @@ export function BiodiversityPanel({
           onSpeciesLayerToggle={onSpeciesLayerToggle}
           selectedCell={selectedCell}
           partners={partnersData?.partners ?? []}
-          typologies={typologies}
+          scheme={scheme}
           currentScale={currentScale}
           onNavigateToAnalysis={onNavigateToAnalysis}
           onSpeciesSelect={onSpeciesSelect}
@@ -111,7 +111,7 @@ export function BiodiversityPanel({
           clickedPartnerId={clickedPartnerId}
           localSites={localSites}
           onViewLocalData={onViewLocalData}
-          typologies={typologies}
+          scheme={scheme}
           currentScale={currentScale}
           onNavigateToAnalysis={onNavigateToAnalysis}
           mode={mode}

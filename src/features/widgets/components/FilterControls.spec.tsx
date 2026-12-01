@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FilterControls } from './FilterControls';
 import { INITIAL_FILTER_STATE } from '../types/filter.types';
-import { LEGACY_TYPOLOGIES } from '@/data/scheme/__fixtures__/legacyFixture';
+import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
+import { K7_SCHEME } from '@/data/scheme/__fixtures__/k7Fixture';
 
 describe('FilterControls (legacy dataset)', () => {
   it('renders the 5/18 toggle and the 5-typology guide', () => {
@@ -10,7 +11,7 @@ describe('FilterControls (legacy dataset)', () => {
       <FilterControls
         filterState={INITIAL_FILTER_STATE}
         onFilterChange={() => {}}
-        typologies={LEGACY_TYPOLOGIES}
+        scheme={LEGACY_SCHEME}
         activeClusterId={2}
       />,
     );
@@ -22,7 +23,7 @@ describe('FilterControls (legacy dataset)', () => {
       <FilterControls
         filterState={INITIAL_FILTER_STATE}
         onFilterChange={() => {}}
-        typologies={LEGACY_TYPOLOGIES}
+        scheme={LEGACY_SCHEME}
       />,
     );
     fireEvent.click(
@@ -37,7 +38,7 @@ describe('FilterControls (legacy dataset)', () => {
       <FilterControls
         filterState={INITIAL_FILTER_STATE}
         onFilterChange={onFilterChange}
-        typologies={LEGACY_TYPOLOGIES}
+        scheme={LEGACY_SCHEME}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: '18 Typologies' }));
@@ -47,10 +48,28 @@ describe('FilterControls (legacy dataset)', () => {
       <FilterControls
         filterState={next}
         onFilterChange={onFilterChange}
-        typologies={LEGACY_TYPOLOGIES}
+        scheme={LEGACY_SCHEME}
       />,
     );
     expect(screen.queryByText('Typology Guide')).toBeNull();
     expect(container).toMatchSnapshot();
+  });
+});
+
+describe('FilterControls (7-profile dataset)', () => {
+  it('shows the profile guide and no scale toggle', () => {
+    render(
+      <FilterControls
+        filterState={INITIAL_FILTER_STATE}
+        onFilterChange={() => {}}
+        scheme={K7_SCHEME}
+      />,
+    );
+    expect(screen.queryByText('Profile Scale')).toBeNull();
+    expect(screen.queryByRole('button', { name: /7 Profiles/ })).toBeNull();
+    expect(screen.getByText('Profile Guide')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Profile 3 — Gamma Refuge').length,
+    ).toBeGreaterThan(0);
   });
 });

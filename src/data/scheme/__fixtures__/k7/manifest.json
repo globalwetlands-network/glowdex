@@ -1,0 +1,10 @@
+{
+  "dataset_version": "2026.12.0",
+  "path": "datasets/2026.12.0/",
+  "schema_version": "mangrove-2025-k7",
+  "typology_scheme": "mangrove-2025-k7",
+  "scales": [7],
+  "habitat_scope": "mangrove",
+  "context_version": "2026.12.0",
+  "context_path": "datasets/2026.12.0/ai-context/"
+}
