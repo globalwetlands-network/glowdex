@@ -1,5 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  LEGACY_MANIFEST,
+  renderWithQueryClient,
+  stubContextStore,
+} from '@/data/appCopy/__fixtures__/contextStore';
+import { datasetClient } from '@/data/store/datasetClient';
 import { FAQ_GROUPS } from '../config/faqs';
 import { Faqs } from './Faqs';
 
@@ -244,5 +250,21 @@ describe('Faqs', () => {
     fireEvent.click(screen.getByText('Two?'));
     expect(one).toHaveAttribute('open');
     expect(two).toHaveAttribute('open');
+  });
+
+  describe('legacy dataset (no context_path)', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      datasetClient.resetManifest();
+    });
+
+    it('renders the current FAQ copy unchanged', () => {
+      stubContextStore({ manifest: LEGACY_MANIFEST });
+      const { container } = renderWithQueryClient(<Faqs />);
+      fireEvent.click(screen.getByRole('button', { name: /more questions/i }));
+
+      expect(container.querySelector('#faq')).toMatchSnapshot();
+    });
   });
 });
