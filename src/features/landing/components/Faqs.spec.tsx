@@ -345,6 +345,17 @@ describe('Faqs', () => {
       expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
     });
 
+    it('keeps a question hidden in the repo copy hidden, even when the bundle answers it', async () => {
+      const fetchMock = stubBundle(
+        `${faqThree}\n## Can I download the data?\n\nYes, from the menu.\n`,
+      );
+      const { container } = renderWithQueryClient(<Faqs />);
+      await settleContext(fetchMock, 'manifest.json');
+
+      expect(container.querySelectorAll('details')).toHaveLength(3);
+      expect(screen.queryByText('Can I download the data?')).toBeNull();
+    });
+
     it('retries a failed load the next time the FAQ mounts', async () => {
       const client = createTestQueryClient();
       const failing = stubContextStore({

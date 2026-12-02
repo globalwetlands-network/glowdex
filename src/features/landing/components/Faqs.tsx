@@ -101,8 +101,23 @@ export function Faqs({
 /** Every repo question, matched by text against placeholder bundle questions. */
 const FALLBACK_FAQS = FAQ_GROUPS.flatMap((group) => group.faqs);
 
+/**
+ * Repo questions kept off the page (`hidden: true`), by lower-cased text. A
+ * written bundle answer to one of these stays hidden too, until the repo copy
+ * un-hides it.
+ */
+const HIDDEN_QUESTIONS = new Set(
+  FALLBACK_FAQS.filter((faq) => faq.hidden).map((faq) =>
+    faq.question.trim().toLowerCase(),
+  ),
+);
+
 function faqFromSection(section: CopySection): Faq {
-  return { question: section.heading, answer: section.body };
+  const faq: Faq = { question: section.heading, answer: section.body };
+  if (HIDDEN_QUESTIONS.has(section.heading.trim().toLowerCase())) {
+    faq.hidden = true;
+  }
+  return faq;
 }
 
 /**
