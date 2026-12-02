@@ -113,7 +113,11 @@ const HIDDEN_QUESTIONS = new Set(
 );
 
 function faqFromSection(section: CopySection): Faq {
-  const faq: Faq = { question: section.heading, answer: section.body };
+  const faq: Faq = {
+    question: section.heading,
+    answer: section.body,
+    literal: true,
+  };
   if (HIDDEN_QUESTIONS.has(section.heading.trim().toLowerCase())) {
     faq.hidden = true;
   }
@@ -175,7 +179,7 @@ function FaqItem({ faq }: FaqItemProps) {
             key={index}
             className="m-0 mt-2 text-sm leading-relaxed text-gray-600"
           >
-            <AnswerText text={paragraph} />
+            {faq.literal ? paragraph : <AnswerText text={paragraph} />}
           </p>
         ))
       ) : (
@@ -189,12 +193,9 @@ interface AnswerTextProps {
   text: string;
 }
 
-/**
- * Renders an answer, turning each `[bracketed]` gap into a placeholder. A
- * Markdown link (`[text](url)`) is left as written, not marked as a gap.
- */
+/** Renders an answer, turning each `[bracketed]` gap into a placeholder. */
 function AnswerText({ text }: AnswerTextProps) {
-  return text.split(/(\[[^\]]+\](?!\())/).map((part, index) => {
+  return text.split(/(\[[^\]]+\])/).map((part, index) => {
     const placeholder = part.match(/^\[(.+)\]$/);
     return placeholder ? (
       <ComingSoonPlaceholder key={index}>

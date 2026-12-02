@@ -345,6 +345,21 @@ describe('Faqs', () => {
       expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
     });
 
+    it('renders bundle answers as written, without gap markers', async () => {
+      const fetchMock = stubBundle(
+        '## Where is the method?\n\nSee the assessment [1] and [the paper](https://example.org).\n',
+      );
+      renderWithQueryClient(<Faqs />);
+      await settleContext(fetchMock, 'manifest.json');
+
+      expect(
+        screen.getByText(
+          'See the assessment [1] and [the paper](https://example.org).',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+    });
+
     it('keeps a question hidden in the repo copy hidden, even when the bundle answers it', async () => {
       const fetchMock = stubBundle(
         `${faqThree}\n## Can I download the data?\n\nYes, from the menu.\n`,

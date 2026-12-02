@@ -16,6 +16,11 @@ export interface Faq {
   answer: string | null;
   /** Kept in the content but not rendered, e.g. until a feature ships. */
   hidden?: boolean;
+  /**
+   * Bundle copy (`app/faq.md`): rendered as written, so `[bracketed]` text is
+   * not marked as a gap. Gap markers are a convention of this file only.
+   */
+  literal?: boolean;
 }
 
 export interface FaqGroup {
