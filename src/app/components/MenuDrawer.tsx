@@ -7,6 +7,14 @@ import {
   PARTNERS,
   type MenuItemKey,
 } from '@/app/content/menuContent';
+import { CopyStatusLine } from '@/components/shared/CopyStatusLine';
+import { copyStatusText } from '@/data/appCopy/copyStatus';
+import {
+  toParagraphs,
+  type CopySection,
+} from '@/data/appCopy/parseMarkdownSections';
+import { useContextCopy } from '@/data/hooks/useContextCopy';
+import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -65,22 +73,7 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
     </div>
   );
 
-  const renderHelp = () => (
-    <div className="px-6 py-6 space-y-5">
-      {MENU_CONTENT.help.sections.map((section, index) => (
-        <div key={index}>
-          {section.heading && (
-            <h3 className="text-sm font-semibold text-gray-800 mb-2">
-              {section.heading}
-            </h3>
-          )}
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {section.body}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
+  const renderHelp = () => <HelpSections />;
 
   const renderMethods = () => (
     <div className="px-6 py-6 space-y-8">
@@ -89,18 +82,7 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4">
           Terminology
         </h3>
-        <div className="space-y-4">
-          {TERMINOLOGY.map((item, index) => (
-            <div key={index} className="border-l-2 border-[#0a5c47] pl-4">
-              <div className="text-sm font-semibold text-gray-800">
-                {item.term}
-              </div>
-              <div className="text-sm text-gray-500 mt-0.5 leading-relaxed">
-                {item.definition}
-              </div>
-            </div>
-          ))}
-        </div>
+        <TerminologyList />
       </div>
 
       <div className="border-t border-gray-100" />
@@ -217,5 +199,96 @@ export function MenuDrawer({ isOpen, onClose, activeItem }: MenuDrawerProps) {
         <div className="flex-1 overflow-y-auto">{renderContent()}</div>
       </div>
     </>
+  );
+}
+
+interface HelpSection {
+  heading: string | null;
+  body: string;
+}
+
+function helpFromSection(section: CopySection): HelpSection {
+  return { heading: section.heading, body: section.body };
+}
+
+/**
+ * "How to Use MBCAM" sections. Old and new copy never mix: a bundle dataset
+ * renders only the written sections of `app/how-it-works.md` (or one status
+ * line), a legacy dataset renders `MENU_CONTENT.help.sections`, and nothing
+ * renders until the dataset kind is known.
+ */
+function HelpSections() {
+  const copy = useContextCopy(CONTEXT_COPY_FILES.howItWorks);
+  const status = copyStatusText(copy);
+  const sections: readonly HelpSection[] =
+    copy.kind === 'legacy'
+      ? MENU_CONTENT.help.sections
+      : copy.kind === 'bundle'
+        ? copy.sections.map(helpFromSection)
+        : [];
+
+  return (
+    <div className="px-6 py-6 space-y-5">
+      {status && <CopyStatusLine text={status} />}
+      {sections.map((section, index) => (
+        <div key={index}>
+          {section.heading && (
+            <h3 className="text-sm font-semibold text-gray-800 mb-2">
+              {section.heading}
+            </h3>
+          )}
+          {toParagraphs(section.body).map((paragraph, i) => (
+            <p key={i} className="text-sm text-gray-600 leading-relaxed">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface GlossaryTerm {
+  term: string;
+  definition: string;
+}
+
+function termFromSection(section: CopySection): GlossaryTerm {
+  return { term: section.heading, definition: section.body };
+}
+
+/**
+ * Terminology list. Old and new copy never mix: a bundle dataset renders only
+ * the written `## Term` entries of `app/glossary.md` (or one status line), a
+ * legacy dataset renders `TERMINOLOGY`, and nothing renders until the dataset
+ * kind is known.
+ */
+function TerminologyList() {
+  const copy = useContextCopy(CONTEXT_COPY_FILES.glossary);
+  const status = copyStatusText(copy);
+  const terms: readonly GlossaryTerm[] =
+    copy.kind === 'legacy'
+      ? TERMINOLOGY
+      : copy.kind === 'bundle'
+        ? copy.sections.map(termFromSection)
+        : [];
+
+  return (
+    <div className="space-y-4">
+      {status && <CopyStatusLine text={status} />}
+      {terms.map((item, index) => (
+        <div key={index} className="border-l-2 border-[#0a5c47] pl-4">
+          <div className="text-sm font-semibold text-gray-800">{item.term}</div>
+          {toParagraphs(item.definition).map((paragraph, i) => (
+            <div
+              key={i}
+              className="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              {paragraph}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

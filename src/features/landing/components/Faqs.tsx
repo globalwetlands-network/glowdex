@@ -1,5 +1,16 @@
 import { Fragment, useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { CopyStatusLine } from '@/components/shared/CopyStatusLine';
+import { copyStatusText } from '@/data/appCopy/copyStatus';
+import {
+  toParagraphs,
+  type CopySection,
+} from '@/data/appCopy/parseMarkdownSections';
+import {
+  useContextCopy,
+  type ContextCopyState,
+} from '@/data/hooks/useContextCopy';
+import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 import {
   FAQ_GROUPS,
   FAQS_HEADING,
@@ -9,6 +20,10 @@ import {
 } from '../config/faqs';
 
 interface FaqsProps {
+  /**
+   * Renders these as given, with no requests. Without it: `app/faq.md` for a
+   * bundle dataset, `FAQ_GROUPS` for a legacy one.
+   */
   groups?: readonly FaqGroup[];
   initiallyVisible?: number;
 }
@@ -19,16 +34,27 @@ interface FaqsProps {
  * until the visitor asks for the rest, and a group's heading appears once any
  * of its questions does. Questions marked `hidden` are never shown. Answers not
  * yet decided show a labelled placeholder.
+ *
+ * Old and new copy never mix. For a dataset with a context bundle, only the
+ * written questions in `app/faq.md` render (one `## ` heading per question,
+ * as a single group with no heading), the same copy the assistant reads; all
+ * placeholders or a failed load show one status line instead. A legacy
+ * dataset renders `FAQ_GROUPS`. Nothing renders under the heading until the
+ * store manifest says which kind of dataset it is.
  */
 export function Faqs({
-  groups = FAQ_GROUPS,
+  groups,
   initiallyVisible = FAQS_INITIALLY_VISIBLE,
 }: FaqsProps) {
   const headingId = useId();
   const listId = useId();
   const [showAll, setShowAll] = useState(false);
+  const copy = useContextCopy(CONTEXT_COPY_FILES.faq, {
+    enabled: groups === undefined,
+  });
+  const status = groups ? null : copyStatusText(copy);
   const { visibleGroups, total } = takeQuestions(
-    groups,
+    groups ?? faqGroupsFor(copy),
     showAll ? Infinity : initiallyVisible,
   );
   const hiddenCount = Math.max(total - initiallyVisible, 0);
@@ -46,12 +72,15 @@ export function Faqs({
         >
           {FAQS_HEADING}
         </h2>
+        {status && <CopyStatusLine text={status} />}
         <div id={listId} className="flex flex-col gap-10">
-          {visibleGroups.map((group) => (
-            <div key={group.heading}>
-              <h3 className="m-0 mb-2 text-sm font-semibold tracking-wide text-glowdex-green uppercase">
-                {group.heading}
-              </h3>
+          {visibleGroups.map((group, index) => (
+            <div key={group.heading ?? index}>
+              {group.heading && (
+                <h3 className="m-0 mb-2 text-sm font-semibold tracking-wide text-glowdex-green uppercase">
+                  {group.heading}
+                </h3>
+              )}
               <div className="divide-y divide-gray-100 border-t border-b border-gray-100">
                 {group.faqs.map((faq) => (
                   <FaqItem key={faq.question} faq={faq} />
@@ -80,6 +109,25 @@ export function Faqs({
       </div>
     </section>
   );
+}
+
+function faqFromSection(section: CopySection): Faq {
+  return { question: section.heading, answer: section.body, literal: true };
+}
+
+/**
+ * The questions to render: `FAQ_GROUPS` for a legacy dataset, the bundle's
+ * written questions as one group without a heading, and none otherwise.
+ */
+function faqGroupsFor(copy: ContextCopyState): readonly FaqGroup[] {
+  switch (copy.kind) {
+    case 'legacy':
+      return FAQ_GROUPS;
+    case 'bundle':
+      return [{ faqs: copy.sections.map(faqFromSection) }];
+    default:
+      return [];
+  }
 }
 
 /**
@@ -117,9 +165,14 @@ function FaqItem({ faq }: FaqItemProps) {
         />
       </summary>
       {faq.answer ? (
-        <p className="m-0 mt-2 text-sm leading-relaxed text-gray-600">
-          <AnswerText text={faq.answer} />
-        </p>
+        toParagraphs(faq.answer).map((paragraph, index) => (
+          <p
+            key={index}
+            className="m-0 mt-2 text-sm leading-relaxed text-gray-600"
+          >
+            {faq.literal ? paragraph : <AnswerText text={paragraph} />}
+          </p>
+        ))
       ) : (
         <p className="m-0 mt-2 text-sm text-gray-500 italic">To be confirmed</p>
       )}

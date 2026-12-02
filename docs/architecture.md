@@ -212,6 +212,20 @@ loader ──▶ datasetClient.fetchAsset('grid-items.csv') ──▶ VITE_DATA_
   definitions, in place of `indicator-labels.json`) from `${store}/${manifest.context_path}`,
   which is relative to the store root. A `habitat_scope: mangrove` dataset has no presence
   columns in `all-clusters.csv`; its cells count as mangrove.
+- **App copy from the context bundle.** The landing FAQ (`app/faq.md`), the menu drawer's
+  Terminology (`app/glossary.md`) and its How to Use panel (`app/how-it-works.md`) are the
+  same files the assistant reads. Old and new copy never mix (`useContextCopy`):
+  - Until the store manifest resolves (retried 3 times), neither copy renders.
+  - No `context_path`: the repo copy (`features/landing/config/faqs.ts`,
+    `app/content/menuContent.ts`) renders exactly as before.
+  - With a `context_path`: only the file's written `## ` sections render, split as the backend
+    does, with `{profile_term}` filled from the bundle's own `manifest.json`. A
+    `Placeholder: not yet written.` section is left out. A section with an unknown `{token}` is
+    left out with a console warning.
+  - All placeholders: "This content has not been published for this dataset yet." A failed
+    load (file, context manifest, or the store manifest after its retries): "This content
+    could not be loaded." Never the repo copy.
+  - To hide a question, leave it out of `faq.md`. Bodies render as plain-text paragraphs.
 - **Local monitoring data (fixed path).** `local-sites.csv`, `local-observations.csv`, and
   `local-meta.json` are served from a fixed `${store}/local/` path on their own monthly
   cadence — **not** behind the manifest.

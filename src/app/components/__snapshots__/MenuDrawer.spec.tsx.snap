@@ -1,0 +1,1256 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`MenuDrawer > legacy dataset (no context_path) > renders the How to Use panel unchanged 1`] = `
+<div
+  aria-labelledby="menu-drawer-title"
+  aria-modal="true"
+  class="fixed inset-y-0 right-0 z-50 flex flex-col w-full sm:w-[480px] bg-white shadow-2xl transition-transform duration-300 ease-in-out translate-x-0"
+  role="dialog"
+>
+  <div
+    class="bg-[#0a5c47] px-6 py-5 flex items-center justify-between shrink-0"
+  >
+    <h2
+      class="text-white text-base font-semibold tracking-wide"
+      id="menu-drawer-title"
+    >
+      How to Use MBCAM
+    </h2>
+    <button
+      aria-label="Close drawer"
+      class="text-white/70 hover:text-white transition-colors"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-x"
+        fill="none"
+        height="20"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="20"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M18 6 6 18"
+        />
+        <path
+          d="m6 6 12 12"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    class="flex-1 overflow-y-auto"
+  >
+    <div
+      class="px-6 py-6 space-y-5"
+    >
+      <div>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          MBCAM maps the ecological health of mangrove ecosystems across thousands of 100 × 100 km grid cells worldwide. Click any cell on the map to explore its data.
+        </p>
+      </div>
+      <div>
+        <h3
+          class="text-sm font-semibold text-gray-800 mb-2"
+        >
+          Search
+        </h3>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          Use the search box in the top-left of the map to find a specific location by name, country, or region. The map will pan and zoom to your search result automatically.
+        </p>
+      </div>
+      <div>
+        <h3
+          class="text-sm font-semibold text-gray-800 mb-2"
+        >
+          Biodiversity Tab
+        </h3>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          Your starting point. Highlights threatened species with known associations to mangrove ecosystems near your selected region, drawing on observation data from the Global Biodiversity Information Facility (GBIF). Each species card shows recent observation counts, last recorded sighting, and primary range. Toggle species observation points directly onto the map to see where sightings have been recorded. A Partner Organisation widget shows the nearest research or conservation partner organisation to your selected cell, with a direct link to contact them.
+        </p>
+      </div>
+      <div>
+        <h3
+          class="text-sm font-semibold text-gray-800 mb-2"
+        >
+          Analysis Tab
+        </h3>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          Gives you a statistical picture of the selected cell. Each indicator is explained in plain language so you can understand what is being measured and what the value means ecologically. Indicators are shown in context — compared against other mangrove cells in the same typology globally — so you can see whether a value is typical, unusually high, or unusually low for that type of ecosystem.
+        </p>
+      </div>
+      <div>
+        <h3
+          class="text-sm font-semibold text-gray-800 mb-2"
+        >
+          Analysis Assistant
+        </h3>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          Answers questions about the selected cell in depth. It draws on the ecological data for that location and can explain indicator values, describe environmental pressures, and help you interpret what the data means for conservation. You can ask it questions in any language supported by the Gemini SDK. To get started, select a cell and try asking: "What are the main pressures on this mangrove?" or "How does the biodiversity here compare to similar ecosystems?"
+        </p>
+      </div>
+      <div>
+        <h3
+          class="text-sm font-semibold text-gray-800 mb-2"
+        >
+          Global Filters
+        </h3>
+        <p
+          class="text-sm text-gray-600 leading-relaxed"
+        >
+          Adjust the typology scale between 5 and 18 groupings, giving you either a broad or more granular classification of the world's mangrove ecosystems.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`MenuDrawer > legacy dataset (no context_path) > renders the Terminology panel unchanged 1`] = `
+<div
+  aria-labelledby="menu-drawer-title"
+  aria-modal="true"
+  class="fixed inset-y-0 right-0 z-50 flex flex-col w-full sm:w-[480px] bg-white shadow-2xl transition-transform duration-300 ease-in-out translate-x-0"
+  role="dialog"
+>
+  <div
+    class="bg-[#0a5c47] px-6 py-5 flex items-center justify-between shrink-0"
+  >
+    <h2
+      class="text-white text-base font-semibold tracking-wide"
+      id="menu-drawer-title"
+    >
+      Methods & Data Sources
+    </h2>
+    <button
+      aria-label="Close drawer"
+      class="text-white/70 hover:text-white transition-colors"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-x"
+        fill="none"
+        height="20"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="20"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M18 6 6 18"
+        />
+        <path
+          d="m6 6 12 12"
+        />
+      </svg>
+    </button>
+  </div>
+  <div
+    class="flex-1 overflow-y-auto"
+  >
+    <div
+      class="px-6 py-6 space-y-8"
+    >
+      <div>
+        <h3
+          class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4"
+        >
+          Terminology
+        </h3>
+        <div
+          class="space-y-4"
+        >
+          <div
+            class="border-l-2 border-[#0a5c47] pl-4"
+          >
+            <div
+              class="text-sm font-semibold text-gray-800"
+            >
+              Indicator
+            </div>
+            <div
+              class="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              A measure or metric based on verifiable data that conveys information about more than itself. 34 indicators are used in this Index.
+            </div>
+          </div>
+          <div
+            class="border-l-2 border-[#0a5c47] pl-4"
+          >
+            <div
+              class="text-sm font-semibold text-gray-800"
+            >
+              Habitat
+            </div>
+            <div
+              class="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              The three coastal wetland ecosystem types in this Index: mangroves, saltmarsh, and seagrass.
+            </div>
+          </div>
+          <div
+            class="border-l-2 border-[#0a5c47] pl-4"
+          >
+            <div
+              class="text-sm font-semibold text-gray-800"
+            >
+              Typology
+            </div>
+            <div
+              class="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              A group of coastal wetland sites that share similar indicator values across habitat extent change, ecological structure and function, and cumulative impacts.
+            </div>
+          </div>
+          <div
+            class="border-l-2 border-[#0a5c47] pl-4"
+          >
+            <div
+              class="text-sm font-semibold text-gray-800"
+            >
+              Violin plot
+            </div>
+            <div
+              class="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              Shows the distribution of indicator values across all grid cells within the selected typology. Thicker sections indicate more grid cells with that value.
+            </div>
+          </div>
+          <div
+            class="border-l-2 border-[#0a5c47] pl-4"
+          >
+            <div
+              class="text-sm font-semibold text-gray-800"
+            >
+              ID
+            </div>
+            <div
+              class="text-sm text-gray-500 mt-0.5 leading-relaxed"
+            >
+              The unique grid cell ID number. Each of the 2,845 grid cells has a unique identifier.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="border-t border-gray-100"
+      />
+      <div>
+        <h3
+          class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4"
+        >
+          References
+        </h3>
+        <p
+          class="text-xs text-gray-500 mb-4 leading-relaxed"
+        >
+          Please cite Sievers et al. (in review) Ecological Indicators if you use outputs from this app.
+        </p>
+        <div
+          class="space-y-3"
+        >
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              1
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Sievers et al. (in review). Ecological Indicators.
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              2
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Bunting et al. (2018). Remote Sensing, 10(10), 1669.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.mdpi.com/2072-4292/10/10/1669"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              3
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Hamilton & Casey (2016). Global Ecology and Biogeography, 25(5), 545–558.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://onlinelibrary.wiley.com/doi/full/10.1111/geb.12449"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              4
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Hamilton (2015). Harvard Dataverse.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/HKGBGS"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              5
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Simard et al. (2019). Nature Geoscience, 12, 40–45.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.nature.com/articles/s41561-018-0279-1"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              6
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Sanderman et al. (2018). Environmental Research Letters, 13(5), 055002.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://iopscience.iop.org/article/10.1088/1748-9326/aabe1c/meta"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              7
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Sanderman (2017). Harvard Dataverse.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYUIT"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              8
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Thomas et al. (2017). PLOS ONE, 12(6), e0179302.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0179302"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              9
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              UNEP-WCMC & Short (2021). Global distribution of seagrasses.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://data.unep-wcmc.org/datasets/7"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              10
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Dunic et al. (2021). Global Change Biology, 27(16), 3841–3856.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15684"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              11
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Waycott et al. (2009). Proceedings of the National Academy of Sciences, 106(30), 12377–12381.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.pnas.org/content/106/30/12377.short"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              12
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              McOwen et al. (2017). Journal of Biogeography.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5515097/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              13
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              IUCN Red List of Threatened Species. Version 2020-04.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.iucnredlist.org/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              14
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Halpern et al. (2019). Scientific Reports, 9, 11609.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.nature.com/articles/s41598-019-47201-9"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              15
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Frazier. KNB Data Repository.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://knb.ecoinformatics.org/view/doi:10.5063/F12B8WBS"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              16
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Hersbach et al. (2019). ERA5 Monthly Averaged Data. Copernicus Climate Data Store.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-single-levels-monthly-means"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              17
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Huang et al. (2017). Journal of Climate, 30(20).
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://journals.ametsoc.org/view/journals/clim/30/20/jcli-d-16-0836.1.xml"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              18
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Huang et al. (2018). Journal of Climate, 32(9).
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://journals.ametsoc.org/view/journals/clim/32/9/jcli-d-18-0368.1.xml"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              19
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              US Geological Survey (2019). Global Ecosystems.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://rmgsc.cr.usgs.gov/ecosystems/datadownload.shtml"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              20
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              OceanColour. NASA Ocean Biology Processing Group.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://oceancolor.gsfc.nasa.gov/products/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              21
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Vestbo et al. (2018). Frontiers in Marine Science, 5, 164.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://www.frontiersin.org/articles/10.3389/fmars.2018.00164/full"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+          <div
+            class="flex gap-3 items-baseline"
+          >
+            <span
+              class="text-xs text-gray-300 font-mono shrink-0 w-5 text-right"
+            >
+              [
+              22
+              ]
+            </span>
+            <span
+              class="text-xs text-gray-600 leading-relaxed"
+            >
+              Obst (2017). Swedish National Data Service.
+              <a
+                class="ml-1 inline-flex items-center text-[#0a5c47] hover:text-[#0f6e56]"
+                href="https://snd.gu.se/en/catalogue/study/ecds0243"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-external-link"
+                  fill="none"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15 3h6v6"
+                  />
+                  <path
+                    d="M10 14 21 3"
+                  />
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  />
+                </svg>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
