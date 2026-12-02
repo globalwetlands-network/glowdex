@@ -28,26 +28,16 @@ export function useContextSections(
 ): CopySection[] | null {
   const { data: sections } = useQuery({
     queryKey: [...CONTEXT_COPY_QUERY_KEY, file],
-    queryFn: async () => {
-      try {
-        return await loadContextSections(file);
-      } catch {
-        // Unreachable store or missing file: fall back to the repo copy.
-        return null;
-      }
-    },
+    // A failed load rejects rather than caching `null`, so React Query retries
+    // it (e.g. when the panel mounts again). Only a legacy dataset resolves to
+    // `null`.
+    queryFn: () => loadContextSections(file),
     staleTime: Infinity,
   });
 
   const { data: tokens } = useQuery({
     queryKey: [...CONTEXT_COPY_QUERY_KEY, 'tokens'],
-    queryFn: async () => {
-      try {
-        return await loadContextTokens();
-      } catch {
-        return null;
-      }
-    },
+    queryFn: loadContextTokens,
     // Only datasets with a bundle (sections loaded) read the context manifest.
     enabled: Boolean(sections),
     staleTime: Infinity,

@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUNDLE_MANIFEST,
+  createTestQueryClient,
   LEGACY_MANIFEST,
   renderWithQueryClient,
   requestedContext,
@@ -342,6 +343,27 @@ describe('Faqs', () => {
 
       expect(container.querySelectorAll('details')).toHaveLength(5);
       expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
+    });
+
+    it('retries a failed load the next time the FAQ mounts', async () => {
+      const client = createTestQueryClient();
+      const failing = stubContextStore({
+        manifest: BUNDLE_MANIFEST,
+        failContext: true,
+      });
+      const first = renderWithQueryClient(<Faqs />, client);
+      await settleContext(failing, 'app/faq.md');
+      expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
+      first.unmount();
+
+      const working = stubBundle(faqThree);
+      renderWithQueryClient(<Faqs />, client);
+      await settleContext(working, 'manifest.json');
+
+      expect(
+        screen.getByText('What is a condition profile?'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('What is MBCAM?')).toBeNull();
     });
   });
 

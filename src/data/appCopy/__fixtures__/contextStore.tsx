@@ -85,11 +85,16 @@ export function requestedContext(
   );
 }
 
-/** Renders `ui` inside a fresh React Query client (no retries). */
-export function renderWithQueryClient(ui: ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+/** A React Query client for tests (no retries). */
+export function createTestQueryClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+}
+
+/** Renders `ui` inside a React Query client, fresh unless one is passed. */
+export function renderWithQueryClient(
+  ui: ReactElement,
+  client = createTestQueryClient(),
+) {
   return render(
     <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
   );
