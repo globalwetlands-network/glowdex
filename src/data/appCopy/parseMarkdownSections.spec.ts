@@ -71,6 +71,7 @@ describe('fillTokens', () => {
       { profile_term: 'condition profile' },
     );
     expect(section.placeholder).toBe(true);
+    expect(section.unresolved).toEqual(['citation']);
   });
 });
 

@@ -7,6 +7,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { expect, vi } from 'vitest';
+import { resetContextTokens } from '@/data/loaders/loadContextCopy';
+import { datasetClient } from '@/data/store/datasetClient';
 import type { Manifest } from '@/data/store/manifest.types';
 
 export const STORE = 'https://store.test';
@@ -32,6 +34,10 @@ interface StubStoreOptions {
   contextFiles?: Record<string, string>;
   /** Make every context request fail as a network error. */
   failContext?: boolean;
+  /** Fail this many store-manifest requests before serving it. */
+  manifestFailures?: number;
+  /** Never answer the store-manifest request (the dataset kind stays unknown). */
+  holdManifest?: boolean;
 }
 
 function textResponse(body: string, status = 200): Response {
@@ -47,18 +53,25 @@ function textResponse(body: string, status = 200): Response {
 /**
  * Points `VITE_DATA_STORE_URL` at a fake store and stubs `fetch` to serve its
  * manifest and context files. Returns the `fetch` mock. Pair with
- * `vi.unstubAllGlobals()`, `vi.unstubAllEnvs()` and
- * `datasetClient.resetManifest()` in `afterEach`.
+ * `resetContextStore()` in `afterEach`.
  */
 export function stubContextStore({
   manifest,
   contextFiles = {},
   failContext = false,
+  manifestFailures = 0,
+  holdManifest = false,
 }: StubStoreOptions) {
   vi.stubEnv('VITE_DATA_STORE_URL', STORE);
+  let failuresLeft = manifestFailures;
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = String(input);
     if (url === `${STORE}/manifest.json`) {
+      if (holdManifest) return new Promise<Response>(() => {});
+      if (failuresLeft > 0) {
+        failuresLeft -= 1;
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
       return Promise.resolve(textResponse(JSON.stringify(manifest)));
     }
     if (url.startsWith(CONTEXT_BASE)) {
@@ -76,6 +89,36 @@ export function stubContextStore({
   return fetchMock;
 }
 
+/** Undoes `stubContextStore` and clears the cached manifest and tokens. */
+export function resetContextStore() {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  datasetClient.resetManifest();
+  resetContextTokens();
+}
+
+/** Store-manifest requests the stubbed `fetch` received. */
+export function manifestRequests(
+  fetchMock: ReturnType<typeof stubContextStore>,
+) {
+  return fetchMock.mock.calls.filter(
+    ([input]) => String(input) === `${STORE}/manifest.json`,
+  ).length;
+}
+
+/**
+ * Asserts that none of `repoTexts` (the repo copy's questions, answers,
+ * definitions, ...) appears in `container`: old and new copy never mix.
+ */
+export function expectNoRepoCopy(
+  container: HTMLElement,
+  repoTexts: readonly string[],
+) {
+  const text = container.textContent ?? '';
+  const found = repoTexts.filter((repoText) => text.includes(repoText));
+  expect(found).toEqual([]);
+}
+
 /** True if any stubbed `fetch` call went to the context bundle. */
 export function requestedContext(
   fetchMock: ReturnType<typeof stubContextStore>,
@@ -85,9 +128,14 @@ export function requestedContext(
   );
 }
 
-/** A React Query client for tests (no retries). */
+/**
+ * A React Query client for tests: no retries unless a query asks for them
+ * (the dataset-kind query does), and no delay between retries.
+ */
 export function createTestQueryClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false, retryDelay: 0 } },
+  });
 }
 
 /** Renders `ui` inside a React Query client, fresh unless one is passed. */

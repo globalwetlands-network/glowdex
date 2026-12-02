@@ -14,12 +14,13 @@ export interface CopySection {
   body: string;
   /** True when the body is only the placeholder line (or still has a `{token}`). */
   placeholder: boolean;
+  /** Token names `fillTokens` could not fill, e.g. `['citaton']`. */
+  unresolved?: string[];
 }
 
 const H2 = /^##\s+(.+?)\s*#*\s*$/;
 const FENCE = /^\s*(```|~~~)/;
 const TOKEN = /\{([a-z_]+)\}/g;
-const HAS_TOKEN = /\{[a-z_]+\}/;
 
 /**
  * Returns the file's `## ` sections in order. Headings inside fenced code
@@ -49,23 +50,28 @@ export function parseMarkdownSections(text: string): CopySection[] {
 /**
  * Fills `{token}`s (e.g. `{profile_term}`) in each heading and body. A section
  * that still has an unknown token is marked as a placeholder, so raw braces
- * never reach the page.
+ * never reach the page, and lists the token names in `unresolved`.
  */
 export function fillTokens(
   sections: readonly CopySection[],
   tokens: Readonly<Record<string, string>>,
 ): CopySection[] {
-  const fill = (text: string) =>
-    text.replace(TOKEN, (match, name: string) => tokens[name] ?? match);
-
   return sections.map((section) => {
+    const unresolved = new Set<string>();
+    const fill = (text: string) =>
+      text.replace(TOKEN, (match, name: string) => {
+        if (name in tokens) return tokens[name];
+        unresolved.add(name);
+        return match;
+      });
     const heading = fill(section.heading);
     const body = fill(section.body);
+    if (unresolved.size === 0) return { ...section, heading, body };
     return {
       heading,
       body,
-      placeholder:
-        section.placeholder || HAS_TOKEN.test(heading) || HAS_TOKEN.test(body),
+      placeholder: true,
+      unresolved: [...unresolved],
     };
   });
 }

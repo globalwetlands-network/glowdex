@@ -1,11 +1,15 @@
 import { Fragment, useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { mergeWithFallback } from '@/data/appCopy/mergeWithFallback';
+import { CopyStatusLine } from '@/components/shared/CopyStatusLine';
+import { copyStatusText } from '@/data/appCopy/copyStatus';
 import {
   toParagraphs,
   type CopySection,
 } from '@/data/appCopy/parseMarkdownSections';
-import { useContextSections } from '@/data/hooks/useContextSections';
+import {
+  useContextCopy,
+  type ContextCopyState,
+} from '@/data/hooks/useContextCopy';
 import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 import {
   FAQ_GROUPS,
@@ -16,7 +20,10 @@ import {
 } from '../config/faqs';
 
 interface FaqsProps {
-  /** Defaults to the bundle's `app/faq.md`, or `FAQ_GROUPS` without one. */
+  /**
+   * Renders these as given, with no requests. Without it: `app/faq.md` for a
+   * bundle dataset, `FAQ_GROUPS` for a legacy one.
+   */
   groups?: readonly FaqGroup[];
   initiallyVisible?: number;
 }
@@ -28,10 +35,12 @@ interface FaqsProps {
  * of its questions does. Questions marked `hidden` are never shown. Answers not
  * yet decided show a labelled placeholder.
  *
- * For a dataset with a context bundle, the questions come from `app/faq.md`
- * (one `## ` heading per question, shown as a single group with no heading),
- * the same copy the assistant reads. Without a bundle, while it loads, or if
- * every question is still a placeholder, `FAQ_GROUPS` renders.
+ * Old and new copy never mix. For a dataset with a context bundle, only the
+ * written questions in `app/faq.md` render (one `## ` heading per question,
+ * as a single group with no heading), the same copy the assistant reads; all
+ * placeholders or a failed load show one status line instead. A legacy
+ * dataset renders `FAQ_GROUPS`. Nothing renders under the heading until the
+ * store manifest says which kind of dataset it is.
  */
 export function Faqs({
   groups,
@@ -40,9 +49,12 @@ export function Faqs({
   const headingId = useId();
   const listId = useId();
   const [showAll, setShowAll] = useState(false);
-  const bundleGroups = useBundleFaqGroups();
+  const copy = useContextCopy(CONTEXT_COPY_FILES.faq, {
+    enabled: groups === undefined,
+  });
+  const status = groups ? null : copyStatusText(copy);
   const { visibleGroups, total } = takeQuestions(
-    groups ?? bundleGroups ?? FAQ_GROUPS,
+    groups ?? faqGroupsFor(copy),
     showAll ? Infinity : initiallyVisible,
   );
   const hiddenCount = Math.max(total - initiallyVisible, 0);
@@ -60,6 +72,7 @@ export function Faqs({
         >
           {FAQS_HEADING}
         </h2>
+        {status && <CopyStatusLine text={status} />}
         <div id={listId} className="flex flex-col gap-10">
           {visibleGroups.map((group, index) => (
             <div key={group.heading ?? index}>
@@ -98,45 +111,23 @@ export function Faqs({
   );
 }
 
-/** Every repo question, matched by text against placeholder bundle questions. */
-const FALLBACK_FAQS = FAQ_GROUPS.flatMap((group) => group.faqs);
-
-/**
- * Repo questions kept off the page (`hidden: true`), by lower-cased text. A
- * written bundle answer to one of these stays hidden too, until the repo copy
- * un-hides it.
- */
-const HIDDEN_QUESTIONS = new Set(
-  FALLBACK_FAQS.filter((faq) => faq.hidden).map((faq) =>
-    faq.question.trim().toLowerCase(),
-  ),
-);
-
 function faqFromSection(section: CopySection): Faq {
-  const faq: Faq = {
-    question: section.heading,
-    answer: section.body,
-    literal: true,
-  };
-  if (HIDDEN_QUESTIONS.has(section.heading.trim().toLowerCase())) {
-    faq.hidden = true;
-  }
-  return faq;
+  return { question: section.heading, answer: section.body, literal: true };
 }
 
 /**
- * The bundle's FAQ as one group without a heading, or `null` to render
- * `FAQ_GROUPS` (no bundle, still loading, failed, or all placeholders).
+ * The questions to render: `FAQ_GROUPS` for a legacy dataset, the bundle's
+ * written questions as one group without a heading, and none otherwise.
  */
-function useBundleFaqGroups(): FaqGroup[] | null {
-  const sections = useContextSections(CONTEXT_COPY_FILES.faq);
-  const faqs = mergeWithFallback(
-    sections,
-    FALLBACK_FAQS,
-    (faq) => faq.question,
-    faqFromSection,
-  );
-  return faqs ? [{ faqs }] : null;
+function faqGroupsFor(copy: ContextCopyState): readonly FaqGroup[] {
+  switch (copy.kind) {
+    case 'legacy':
+      return FAQ_GROUPS;
+    case 'bundle':
+      return [{ faqs: copy.sections.map(faqFromSection) }];
+    default:
+      return [];
+  }
 }
 
 /**

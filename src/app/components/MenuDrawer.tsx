@@ -7,12 +7,13 @@ import {
   PARTNERS,
   type MenuItemKey,
 } from '@/app/content/menuContent';
-import { mergeWithFallback } from '@/data/appCopy/mergeWithFallback';
+import { CopyStatusLine } from '@/components/shared/CopyStatusLine';
+import { copyStatusText } from '@/data/appCopy/copyStatus';
 import {
   toParagraphs,
   type CopySection,
 } from '@/data/appCopy/parseMarkdownSections';
-import { useContextSections } from '@/data/hooks/useContextSections';
+import { useContextCopy } from '@/data/hooks/useContextCopy';
 import { CONTEXT_COPY_FILES } from '@/data/loaders/loadContextCopy';
 
 interface MenuDrawerProps {
@@ -211,21 +212,24 @@ function helpFromSection(section: CopySection): HelpSection {
 }
 
 /**
- * "How to Use MBCAM" sections: from the bundle's `app/how-it-works.md` for a
- * dataset with one (a placeholder section keeps the repo section with the same
- * heading, or is dropped), otherwise `MENU_CONTENT.help.sections`.
+ * "How to Use MBCAM" sections. Old and new copy never mix: a bundle dataset
+ * renders only the written sections of `app/how-it-works.md` (or one status
+ * line), a legacy dataset renders `MENU_CONTENT.help.sections`, and nothing
+ * renders until the dataset kind is known.
  */
 function HelpSections() {
+  const copy = useContextCopy(CONTEXT_COPY_FILES.howItWorks);
+  const status = copyStatusText(copy);
   const sections: readonly HelpSection[] =
-    mergeWithFallback<HelpSection>(
-      useContextSections(CONTEXT_COPY_FILES.howItWorks),
-      MENU_CONTENT.help.sections,
-      (section) => section.heading,
-      helpFromSection,
-    ) ?? MENU_CONTENT.help.sections;
+    copy.kind === 'legacy'
+      ? MENU_CONTENT.help.sections
+      : copy.kind === 'bundle'
+        ? copy.sections.map(helpFromSection)
+        : [];
 
   return (
     <div className="px-6 py-6 space-y-5">
+      {status && <CopyStatusLine text={status} />}
       {sections.map((section, index) => (
         <div key={index}>
           {section.heading && (
@@ -254,21 +258,24 @@ function termFromSection(section: CopySection): GlossaryTerm {
 }
 
 /**
- * Terminology list: from the bundle's `app/glossary.md` (one `## Term` per
- * entry) for a dataset with one (a placeholder term keeps the repo definition
- * of the same term, or is dropped), otherwise `TERMINOLOGY`.
+ * Terminology list. Old and new copy never mix: a bundle dataset renders only
+ * the written `## Term` entries of `app/glossary.md` (or one status line), a
+ * legacy dataset renders `TERMINOLOGY`, and nothing renders until the dataset
+ * kind is known.
  */
 function TerminologyList() {
+  const copy = useContextCopy(CONTEXT_COPY_FILES.glossary);
+  const status = copyStatusText(copy);
   const terms: readonly GlossaryTerm[] =
-    mergeWithFallback<GlossaryTerm>(
-      useContextSections(CONTEXT_COPY_FILES.glossary),
-      TERMINOLOGY,
-      (item) => item.term,
-      termFromSection,
-    ) ?? TERMINOLOGY;
+    copy.kind === 'legacy'
+      ? TERMINOLOGY
+      : copy.kind === 'bundle'
+        ? copy.sections.map(termFromSection)
+        : [];
 
   return (
     <div className="space-y-4">
+      {status && <CopyStatusLine text={status} />}
       {terms.map((item, index) => (
         <div key={index} className="border-l-2 border-[#0a5c47] pl-4">
           <div className="text-sm font-semibold text-gray-800">{item.term}</div>

@@ -1,24 +1,39 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUNDLE_MANIFEST,
   createTestQueryClient,
+  expectNoRepoCopy,
   LEGACY_MANIFEST,
+  manifestRequests,
   renderWithQueryClient,
   requestedContext,
-  settleContext,
+  resetContextStore,
   stubContextStore,
 } from '@/data/appCopy/__fixtures__/contextStore';
+import faqMixed from '@/data/appCopy/__fixtures__/faq-mixed.md?raw';
 import faqPlaceholders from '@/data/appCopy/__fixtures__/faq-placeholders.md?raw';
 import faqThree from '@/data/appCopy/__fixtures__/faq-three.md?raw';
+import faqTokenTypo from '@/data/appCopy/__fixtures__/faq-token-typo.md?raw';
 import contextManifest from '@/data/appCopy/__fixtures__/manifest.json?raw';
-import { datasetClient } from '@/data/store/datasetClient';
+import { COPY_LOAD_FAILED, COPY_UNPUBLISHED } from '@/data/appCopy/copyStatus';
 import { FAQ_GROUPS } from '../config/faqs';
 import { Faqs } from './Faqs';
 
 const SHOWN_FAQS = FAQ_GROUPS.flatMap((group) => group.faqs).filter(
   (faq) => !faq.hidden,
 );
+
+/** Every piece of repo FAQ copy, hidden or not: none may show on a bundle dataset. */
+const REPO_FAQ_TEXT = FAQ_GROUPS.flatMap((group) => [
+  group.heading ?? '',
+  ...group.faqs.flatMap((faq) => [faq.question, faq.answer ?? '']),
+]).filter(Boolean);
+
+/** The legacy FAQ has rendered once its "Show more" toggle is there. */
+function findMoreToggle() {
+  return screen.findByRole('button', { name: /more questions/i });
+}
 
 function groupHeadings() {
   return screen
@@ -33,13 +48,12 @@ describe('Faqs', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
-    datasetClient.resetManifest();
+    resetContextStore();
   });
 
-  it('shows the first 5 questions, then the rest on request', () => {
+  it('shows the first 5 questions, then the rest on request', async () => {
     const { container } = renderWithQueryClient(<Faqs />);
+    await findMoreToggle();
 
     expect(
       screen.getByRole('region', { name: 'Frequently asked questions' }),
@@ -59,8 +73,9 @@ describe('Faqs', () => {
     expect(container.querySelectorAll('details')).toHaveLength(5);
   });
 
-  it('shows a group heading only once any of its questions is visible', () => {
+  it('shows a group heading only once any of its questions is visible', async () => {
     renderWithQueryClient(<Faqs />);
+    await findMoreToggle();
     expect(groupHeadings()).toEqual(['About MBCAM', 'How it works']);
 
     fireEvent.click(screen.getByRole('button', { name: /more questions/i }));
@@ -72,9 +87,9 @@ describe('Faqs', () => {
     ]);
   });
 
-  it('renders every question with its answer, in group order', () => {
+  it('renders every question with its answer, in group order', async () => {
     const { container } = renderWithQueryClient(<Faqs />);
-    fireEvent.click(screen.getByRole('button', { name: /more questions/i }));
+    fireEvent.click(await findMoreToggle());
 
     const items = container.querySelectorAll('details');
     expect(items).toHaveLength(SHOWN_FAQS.length);
@@ -96,9 +111,9 @@ describe('Faqs', () => {
     expect(screen.queryByText('To be confirmed')).toBeNull();
   });
 
-  it('hides the questions kept back until confirmed', () => {
+  it('hides the questions kept back until confirmed', async () => {
     renderWithQueryClient(<Faqs />);
-    fireEvent.click(screen.getByRole('button', { name: /more questions/i }));
+    fireEvent.click(await findMoreToggle());
 
     expect(
       screen.queryByText('How confident is the classification?'),
@@ -271,18 +286,67 @@ describe('Faqs', () => {
   });
 
   describe('legacy dataset (no context_path)', () => {
-    afterEach(() => {
-      vi.unstubAllGlobals();
-      vi.unstubAllEnvs();
-      datasetClient.resetManifest();
-    });
-
-    it('renders the current FAQ copy unchanged', () => {
+    it('renders the current FAQ copy unchanged', async () => {
       stubContextStore({ manifest: LEGACY_MANIFEST });
       const { container } = renderWithQueryClient(<Faqs />);
-      fireEvent.click(screen.getByRole('button', { name: /more questions/i }));
+      fireEvent.click(await findMoreToggle());
 
       expect(container.querySelector('#faq')).toMatchSnapshot();
+    });
+
+    it('makes no context request', async () => {
+      const fetchMock = stubContextStore({ manifest: LEGACY_MANIFEST });
+      renderWithQueryClient(<Faqs />);
+      await findMoreToggle();
+
+      expect(requestedContext(fetchMock)).toBe(false);
+    });
+
+    it('renders the repo copy after one failed manifest request, not the error line', async () => {
+      const fetchMock = stubContextStore({
+        manifest: LEGACY_MANIFEST,
+        manifestFailures: 1,
+      });
+      renderWithQueryClient(<Faqs />);
+
+      expect(await screen.findByText('What is MBCAM?')).toBeInTheDocument();
+      expect(screen.queryByText(COPY_LOAD_FAILED)).toBeNull();
+      expect(manifestRequests(fetchMock)).toBe(2);
+    });
+  });
+
+  describe('before the dataset kind is known', () => {
+    it.each([
+      ['legacy', LEGACY_MANIFEST],
+      ['bundle', BUNDLE_MANIFEST],
+    ])(
+      'renders no copy and no status line (%s manifest)',
+      async (_, manifest) => {
+        const fetchMock = stubContextStore({ manifest, holdManifest: true });
+        const { container } = renderWithQueryClient(<Faqs />);
+        await waitFor(() => expect(manifestRequests(fetchMock)).toBe(1));
+
+        expect(
+          screen.getByRole('region', { name: 'Frequently asked questions' }),
+        ).toBeInTheDocument();
+        expect(container.querySelectorAll('details')).toHaveLength(0);
+        expectNoRepoCopy(container, REPO_FAQ_TEXT);
+        expect(screen.queryByText(COPY_UNPUBLISHED)).toBeNull();
+        expect(screen.queryByText(COPY_LOAD_FAILED)).toBeNull();
+      },
+    );
+
+    it('shows the error line only once the manifest retries are exhausted', async () => {
+      const fetchMock = stubContextStore({
+        manifest: LEGACY_MANIFEST,
+        manifestFailures: Infinity,
+      });
+      const { container } = renderWithQueryClient(<Faqs />);
+
+      expect(await screen.findByText(COPY_LOAD_FAILED)).toBeInTheDocument();
+      // The first attempt plus React Query's default 3 retries.
+      expect(manifestRequests(fetchMock)).toBe(4);
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
     });
   });
 
@@ -294,112 +358,132 @@ describe('Faqs', () => {
       });
     }
 
-    it('renders the questions from app/faq.md, without group headings', async () => {
-      const fetchMock = stubBundle(faqThree);
-      const { container } = renderWithQueryClient(<Faqs />);
-      await settleContext(fetchMock, 'manifest.json');
+    function renderedQuestions(container: HTMLElement) {
+      return Array.from(
+        container.querySelectorAll('details summary'),
+        (summary) => summary.textContent,
+      );
+    }
 
-      const items = container.querySelectorAll('details');
-      expect(
-        Array.from(items, (item) => item.querySelector('summary')?.textContent),
-      ).toEqual([
-        // {profile_term} is filled from the bundle's manifest.json.
-        'What is a condition profile?',
-        'Where does the data come from?',
+    it('renders the three questions in app/faq.md, without group headings', async () => {
+      stubBundle(faqThree);
+      const { container } = renderWithQueryClient(<Faqs />);
+      // {profile_term} is filled from the bundle's manifest.json.
+      await screen.findByText('What does a condition profile group?');
+
+      expect(renderedQuestions(container)).toEqual([
+        'What does a condition profile group?',
+        'Where do the numbers come from?',
         'Is the assistant always right?',
       ]);
       // A blank line in an answer starts a new paragraph.
       expect(
-        Array.from(items[1].querySelectorAll('p'), (p) => p.textContent),
+        Array.from(
+          container.querySelectorAll('details')[1].querySelectorAll('p'),
+          (p) => p.textContent,
+        ),
       ).toEqual([
         'Global datasets analysed with a published method.',
         'Local partners add field measurements.',
       ]);
-      // The placeholder question has no repo answer, so it is not rendered.
-      expect(screen.queryByText('Can I adopt a mangrove?')).toBeNull();
       expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
       expect(screen.queryByRole('button')).toBeNull();
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
     });
 
-    it('renders the current FAQ copy when every question is a placeholder', async () => {
-      const fetchMock = stubBundle(faqPlaceholders);
+    it('renders only the written questions of a mixed file, never repo copy', async () => {
+      stubBundle(faqMixed);
       const { container } = renderWithQueryClient(<Faqs />);
-      await settleContext(fetchMock, 'manifest.json');
+      await screen.findByText('How often is the map updated?');
 
-      expect(container.querySelectorAll('details')).toHaveLength(5);
-      expect(groupHeadings()).toEqual(['About MBCAM', 'How it works']);
-      expect(
-        screen.getByRole('button', { name: 'Show 6 more questions' }),
-      ).toBeInTheDocument();
+      // "What is MBCAM?" and "How do I cite MBCAM?" are placeholders in the
+      // bundle; their repo answers must not fill them.
+      expect(renderedQuestions(container)).toEqual([
+        'How often is the map updated?',
+        'Who maintains the data?',
+      ]);
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
     });
 
-    it('renders the current FAQ copy when the fetch fails', async () => {
-      const fetchMock = stubContextStore({
+    it('shows the "not published" line when every question is a placeholder', async () => {
+      stubBundle(faqPlaceholders);
+      const { container } = renderWithQueryClient(<Faqs />);
+
+      expect(await screen.findByText(COPY_UNPUBLISHED)).toBeInTheDocument();
+      expect(container.querySelectorAll('details')).toHaveLength(0);
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
+    });
+
+    it('shows the "could not load" line when the file fails to load', async () => {
+      stubContextStore({ manifest: BUNDLE_MANIFEST, failContext: true });
+      const { container } = renderWithQueryClient(<Faqs />);
+
+      expect(await screen.findByText(COPY_LOAD_FAILED)).toBeInTheDocument();
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
+    });
+
+    it('shows the "could not load" line when the context manifest fails to load', async () => {
+      stubContextStore({
         manifest: BUNDLE_MANIFEST,
-        failContext: true,
+        contextFiles: { 'app/faq.md': faqThree }, // no manifest.json: 404
       });
       const { container } = renderWithQueryClient(<Faqs />);
-      await settleContext(fetchMock, 'app/faq.md');
 
-      expect(container.querySelectorAll('details')).toHaveLength(5);
-      expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
+      expect(await screen.findByText(COPY_LOAD_FAILED)).toBeInTheDocument();
+      expectNoRepoCopy(container, REPO_FAQ_TEXT);
+    });
+
+    it('leaves out a question with an unknown {token}, with a warning', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      stubBundle(faqTokenTypo);
+      const { container } = renderWithQueryClient(<Faqs />);
+      await screen.findByText('Who maintains the data?');
+
+      expect(renderedQuestions(container)).toEqual(['Who maintains the data?']);
+      expect(warn).toHaveBeenCalledWith(
+        '[app copy] app/faq.md: "How do I cite MBCAM?" left out: unresolved {citaton}',
+      );
+      warn.mockRestore();
     });
 
     it('renders bundle answers as written, without gap markers', async () => {
-      const fetchMock = stubBundle(
+      stubBundle(
         '## Where is the method?\n\nSee the assessment [1] and [the paper](https://example.org).\n',
       );
       renderWithQueryClient(<Faqs />);
-      await settleContext(fetchMock, 'manifest.json');
 
       expect(
-        screen.getByText(
+        await screen.findByText(
           'See the assessment [1] and [the paper](https://example.org).',
         ),
       ).toBeInTheDocument();
       expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
     });
 
-    it('keeps a question hidden in the repo copy hidden, even when the bundle answers it', async () => {
-      const fetchMock = stubBundle(
-        `${faqThree}\n## Can I download the data?\n\nYes, from the menu.\n`,
-      );
-      const { container } = renderWithQueryClient(<Faqs />);
-      await settleContext(fetchMock, 'manifest.json');
+    it('renders a question the repo hides once faq.md includes it', async () => {
+      // Hiding is done by leaving a question out of faq.md, not by the repo flag.
+      stubBundle('## Can I download the data?\n\nYes, from the menu.\n');
+      renderWithQueryClient(<Faqs />);
 
-      expect(container.querySelectorAll('details')).toHaveLength(3);
-      expect(screen.queryByText('Can I download the data?')).toBeNull();
+      expect(
+        await screen.findByText('Can I download the data?'),
+      ).toBeInTheDocument();
     });
 
     it('retries a failed load the next time the FAQ mounts', async () => {
       const client = createTestQueryClient();
-      const failing = stubContextStore({
-        manifest: BUNDLE_MANIFEST,
-        failContext: true,
-      });
+      stubContextStore({ manifest: BUNDLE_MANIFEST, failContext: true });
       const first = renderWithQueryClient(<Faqs />, client);
-      await settleContext(failing, 'app/faq.md');
-      expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
+      await screen.findByText(COPY_LOAD_FAILED);
       first.unmount();
 
-      const working = stubBundle(faqThree);
+      stubBundle(faqThree);
       renderWithQueryClient(<Faqs />, client);
-      await settleContext(working, 'manifest.json');
 
       expect(
-        screen.getByText('What is a condition profile?'),
+        await screen.findByText('What does a condition profile group?'),
       ).toBeInTheDocument();
-      expect(screen.queryByText('What is MBCAM?')).toBeNull();
+      expect(screen.queryByText(COPY_LOAD_FAILED)).toBeNull();
     });
-  });
-
-  it('makes no context request for a dataset without a context_path', async () => {
-    const fetchMock = stubContextStore({ manifest: LEGACY_MANIFEST });
-    renderWithQueryClient(<Faqs />);
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(requestedContext(fetchMock)).toBe(false);
-    expect(screen.getByText('What is MBCAM?')).toBeInTheDocument();
   });
 });
