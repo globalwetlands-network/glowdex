@@ -88,10 +88,77 @@ export interface AIStatisticalContextV1 {
   summaries: AIStatisticalIndicatorSummary[];
 }
 
+/** Legacy shape of `GET /statistics/:gridCellId` (no context bundle). */
 export interface StatisticsResponse {
   gridCellId: number;
   statistics: AIStatisticalContextV1;
 }
+
+// Bundle mode (GLO-235). Mirrors glowdex-api `statistics-response.dto.ts`: a
+// dataset with a context bundle returns `{ gridCellId, contextVersion, cell }`
+// instead of `statistics`. Tell them apart with `isBundleStatistics`.
+
+/** One `labels.csv` band. `wording` may contain `{profile_term}` and `{direction}`. */
+export interface LabelBand {
+  family: string;
+  bandMin: number;
+  bandMax: number;
+  wording: string;
+}
+
+/** Distribution of one indicator within one profile. */
+export interface ProfileIndicatorStats {
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  n: number;
+  sampledDistribution: number[];
+}
+
+/** `estimated`: gap-filled by the model, no value to quote. */
+export type CellIndicatorStatus = 'measured' | 'estimated' | 'missing';
+
+export interface BundleCellIndicator {
+  key: string;
+  status: CellIndicatorStatus;
+  value: number | null;
+  imputed: boolean;
+  /** Percentile rank 0–100 within the cell's profile. */
+  percentile: number | null;
+  band: LabelBand | null;
+  profileStats: ProfileIndicatorStats | null;
+}
+
+/** Confidence values as percentages 0–100. */
+export interface CellConfidence {
+  baseFitPct: number;
+  penaltyPct: number;
+  finalConfidencePct: number;
+}
+
+export interface BundleCellContext {
+  cellId: number;
+  country: string;
+  iso: string;
+  profileId: number;
+  alternativeProfileId: number;
+  confidence: CellConfidence;
+  mangAreaHa: number | null;
+  indicators: BundleCellIndicator[];
+}
+
+export interface BundleStatisticsResponse {
+  gridCellId: number;
+  contextVersion: string;
+  cell: BundleCellContext;
+}
+
+/** Either shape of `GET /statistics/:gridCellId`. */
+export type CellStatisticsResponse =
+  | StatisticsResponse
+  | BundleStatisticsResponse;
 
 /** How the backend resolved its dataset at boot. Mirrors the backend enum. */
 export type DatasetSourceMode = 'manifest' | 'legacy' | 'local';

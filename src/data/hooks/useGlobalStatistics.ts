@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchStatistics } from '@/api/statistics';
 import { useBackendVersion } from '@/api/hooks/useBackendVersion';
-import type { StatisticsResponse } from '@/api/types';
+import type { CellStatisticsResponse } from '@/api/types';
 
 /**
  * Hook to fetch statistical distribution data for a
@@ -24,7 +24,7 @@ export function useGlobalStatistics(gridCellId: number | null) {
   const { data: backendMeta } = useBackendVersion();
   const datasetVersion = backendMeta?.dataset_version ?? null;
 
-  const { data, isLoading, error } = useQuery<StatisticsResponse>({
+  const { data, isLoading, error } = useQuery<CellStatisticsResponse>({
     queryKey: ['statistics', datasetVersion, gridCellId],
     // gridCellId! is safe — queryFn only runs when
     // enabled is true, which requires gridCellId to
