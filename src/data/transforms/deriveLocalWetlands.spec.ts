@@ -104,6 +104,23 @@ describe('deriveLocalWetlands', () => {
     expect(sites[0].points[0].condition).toBe('Rehabilitated');
   });
 
+  it('accepts Site_Type in any case', () => {
+    const sites = deriveLocalWetlands(
+      [siteRow({ Site_Type: 'rehabilitated' })],
+      [
+        obsRow({ Site_Type: 'rehabilitated' }),
+        obsRow({ Site_Type: 'REFERENCE' }),
+        obsRow({ Site_Type: 'restored' }),
+      ],
+    );
+    expect(sites[0].points[0].condition).toBe('Rehabilitated');
+    expect(sites[0].observations.map((o) => o.siteType)).toEqual([
+      'Rehabilitated',
+      'Reference',
+      'Rehabilitated',
+    ]);
+  });
+
   it('joins observations to a renamed site by stable site_id', () => {
     // The sites file calls it "Southern Moreton Bay"; the observations
     // file still says "Moreton Bay". The shared site_id joins them with
