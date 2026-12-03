@@ -18,9 +18,9 @@ interface DataTabsProps {
   onChange: (selection: ViewSelection) => void;
 }
 
-const TABS: { id: PanelTab; label: string; sub: string }[] = [
+const TABS: { id: PanelTab; label: string; sub?: string }[] = [
   { id: 'crabs', label: 'Crabs', sub: 'mangrove crabs' },
-  { id: 'wildlife', label: 'Wildlife', sub: 'fish' },
+  { id: 'wildlife', label: 'Wildlife' },
 ];
 
 const PILL_BASE =
@@ -102,10 +102,13 @@ export function DataTabs({
                   : 'cursor-pointer font-semibold text-gray-600 hover:text-gray-800'
               }`}
             >
-              {tab.label}{' '}
-              <span className="text-[11px] font-medium text-gray-400">
-                {tab.sub}
-              </span>
+              {tab.label}
+              {tab.sub && (
+                <span className="text-[11px] font-medium text-gray-400">
+                  {' '}
+                  {tab.sub}
+                </span>
+              )}
             </button>
           );
         })}
