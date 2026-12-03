@@ -11,6 +11,7 @@ import type {
   LocalObservation,
   SiteCondition,
 } from '../types/local-wetlands.types';
+import { siteTypeLabel } from '../constants/localWetlands.constants';
 
 export const CONDITIONS: SiteCondition[] = [
   'Reference',
@@ -26,8 +27,8 @@ export const CONDITIONS: SiteCondition[] = [
 export interface ConditionEntry {
   siteType: SiteCondition;
   /**
-   * The plain condition name when the condition has one row in the
-   * year, otherwise numbered in file order ("Reference 1",
+   * The condition's display name (siteTypeLabel) when the condition has
+   * one row in the year, otherwise numbered in file order ("Reference 1",
    * "Reference 2"). Unique within the returned list.
    */
   label: string;
@@ -50,9 +51,10 @@ export function observationEntries(
     const rows = observations.filter(
       (o) => o.year === year && o.siteType === siteType,
     );
+    const name = siteTypeLabel(siteType);
     return rows.map((o, i) => ({
       siteType,
-      label: rows.length === 1 ? siteType : `${siteType} ${i + 1}`,
+      label: rows.length === 1 ? name : `${name} ${i + 1}`,
       totalDensity: o.density,
       combinedSE: o.se,
       samplesN: o.samplesN,

@@ -32,7 +32,10 @@ import {
   observationEntries,
   type ConditionEntry,
 } from '@/data/transforms/aggregateLocalObservations';
-import { SITE_CONDITION_COLORS } from '@/data/constants/localWetlands.constants';
+import {
+  SITE_CONDITION_COLORS,
+  siteTypeLabel,
+} from '@/data/constants/localWetlands.constants';
 
 interface SiteConditionChartProps {
   observations: LocalObservation[];
@@ -57,7 +60,7 @@ export function SiteConditionChart({
       : [
           {
             siteType,
-            label: siteType,
+            label: siteTypeLabel(siteType),
             totalDensity: 0,
             combinedSE: 0,
             samplesN: 0,

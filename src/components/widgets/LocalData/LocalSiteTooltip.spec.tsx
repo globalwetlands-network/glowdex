@@ -47,7 +47,7 @@ describe('LocalSiteTooltip', () => {
         hoveredCondition="Rehabilitated"
       />,
     );
-    expect(screen.getByText('Rehabilitated')).toBeInTheDocument();
+    expect(screen.getByText('Restored')).toBeInTheDocument();
     expect(screen.queryByText('Reference')).not.toBeInTheDocument();
     // Density for the hovered condition is shown.
     expect(screen.getByText('24.9 ind/m²')).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe('LocalSiteTooltip', () => {
     );
     expect(screen.getByText('Reference')).toBeInTheDocument();
     expect(screen.getByText('Degraded')).toBeInTheDocument();
-    expect(screen.getByText('Rehabilitated')).toBeInTheDocument();
+    expect(screen.getByText('Restored')).toBeInTheDocument();
   });
 
   it('shows the sum of rows for a condition with two points (current behaviour)', () => {

@@ -22,6 +22,7 @@ import {
   SITE_CONDITION_COLORS,
   SITE_CONDITION_ORDER,
   SITE_CONDITION_FALLBACK_COLOR,
+  siteTypeLabel,
 } from '@/data/constants/localWetlands.constants';
 
 interface LocalSiteTooltipProps {
@@ -96,7 +97,7 @@ export function LocalSiteTooltip({
                       SITE_CONDITION_FALLBACK_COLOR,
                   }}
                 >
-                  {condition}
+                  {siteTypeLabel(condition)}
                 </span>
                 {density !== undefined && (
                   <span className="text-xs text-gray-600">
