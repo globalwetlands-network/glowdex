@@ -54,16 +54,16 @@ describe('observationEntries', () => {
       ['Reference', 3],
       ['Degraded 1', 2],
       ['Degraded 2', 4],
-      ['Rehabilitated', 1],
+      ['Restored', 1],
     ]);
   });
 
-  it('uses the plain condition name when a condition has one row', () => {
+  it('uses the condition display name when a condition has one row', () => {
     const entries = observationEntries(
       [obs({ siteType: 'Degraded' }), obs({ siteType: 'Rehabilitated' })],
       2026,
     );
-    expect(entries.map((e) => e.label)).toEqual(['Degraded', 'Rehabilitated']);
+    expect(entries.map((e) => e.label)).toEqual(['Degraded', 'Restored']);
   });
 
   it('includes only the requested year and numbers within it', () => {

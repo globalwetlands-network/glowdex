@@ -60,7 +60,7 @@ describe('SiteConditionChart', () => {
       'Reference 1',
       'Reference 2',
       'Degraded',
-      'Rehabilitated',
+      'Restored',
     ]);
     expect(trace.y).toEqual([10, 12, 0, 0]);
     expect(trace.error_y.array).toEqual([1, 2, 0, 0]);
@@ -95,7 +95,7 @@ describe('SiteConditionChart', () => {
     expect(plotProps.current!.data[0].x).toEqual([
       'Reference',
       'Degraded',
-      'Rehabilitated',
+      'Restored',
     ]);
   });
 
