@@ -134,6 +134,11 @@ describe('LocalAnimalPanel', () => {
       expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 
+    it('labels the Wildlife tab with no species name', () => {
+      renderPanel('za-bayhead');
+      expect(pill('Wildlife')).toHaveTextContent(/^Wildlife$/);
+    });
+
     it('still renders native charts for Costa Rica, Philippines and Bayhead', () => {
       for (const id of ['cr-isla-chira', 'ph-rasa-island', 'za-bayhead']) {
         renderPanel(id);

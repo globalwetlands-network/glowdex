@@ -19,17 +19,21 @@ function isSiteCondition(value: string): value is SiteCondition {
 }
 
 /**
- * Synonyms folded onto the canonical condition set. "Restored" is
- * the same category as "Rehabilitated". Applied to both files so a
- * future monthly data drop using either term stays consistent
- * without a code change.
+ * Site_Type values folded onto the canonical condition set, keyed in
+ * lower case so the match ignores case ("rehabilitated" is not dropped).
+ * "Restored" is the same category as "Rehabilitated". Applied to both
+ * files so a future monthly data drop using either term stays
+ * consistent without a code change.
  */
-const CONDITION_ALIASES: Record<string, string> = {
-  Restored: 'Rehabilitated',
+const CONDITION_ALIASES: Record<string, SiteCondition> = {
+  reference: 'Reference',
+  degraded: 'Degraded',
+  rehabilitated: 'Rehabilitated',
+  restored: 'Rehabilitated',
 };
 
 function normalizeCondition(value: string): string {
-  return CONDITION_ALIASES[value] ?? value;
+  return CONDITION_ALIASES[value.toLowerCase()] ?? value;
 }
 
 /**

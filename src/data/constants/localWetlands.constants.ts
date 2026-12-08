@@ -31,6 +31,20 @@ export const SITE_CONDITION_COLORS: Record<string, string> = {
   Rehabilitated: '#c49a3c', // warm amber
 };
 
+/**
+ * Display names for Site_Type values, keyed in lower case. The data and
+ * the AI request keep the canonical value ("Rehabilitated"); the UI says
+ * "Restored". Apply siteTypeLabel wherever a Site_Type is shown.
+ */
+const SITE_TYPE_DISPLAY_LABELS: Record<string, string> = {
+  rehabilitated: 'Restored',
+};
+
+/** The UI name for a Site_Type value (case-insensitive); others pass through. */
+export function siteTypeLabel(siteType: string): string {
+  return SITE_TYPE_DISPLAY_LABELS[siteType.toLowerCase()] ?? siteType;
+}
+
 /** Stable display order for condition badges. Unknowns are appended. */
 export const SITE_CONDITION_ORDER = ['Reference', 'Degraded', 'Rehabilitated'];
 

@@ -15,6 +15,7 @@ export const COUNTRY_TO_CONTINENT: Record<string, string> = {
   Madagascar: 'Africa',
   Mauritius: 'Africa',
   Mozambique: 'Africa',
+  Senegal: 'Africa',
   'South Africa': 'Africa',
   Tanzania: 'Africa',
 };
