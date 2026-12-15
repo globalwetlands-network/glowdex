@@ -1,0 +1,571 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ChatInterface legacy snapshots (GLO-241) > global answer with returned sources 1`] = `
+<div>
+  <div
+    class="flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm h-[400px]"
+  >
+    <div
+      class="flex items-center space-x-2 bg-gray-50 p-3 border-b border-gray-200 shrink-0"
+    >
+      <div
+        class="bg-blue-100 p-1.5 rounded-md"
+      >
+        <svg
+          class="text-blue-700"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M8 12 L16 12 L17 15 L16 17 L8 17 L7 15 Z M8 12 L2 6 M2 6 L0.5 4 M2 6 L1 8.5 M16 12 L21 9 M21 9 L22.5 7.5 M21 9 L22.5 10.5 M8 13.5 L4 16 M7.5 15.5 L3.5 18.5 M8 17 L5 21 M16 13.5 L20 16 M16.5 15.5 L20.5 18.5 M16 17 L19 21"
+          />
+        </svg>
+      </div>
+      <div>
+        <div
+          class="flex items-center gap-2"
+        >
+          <h3
+            class="text-sm font-bold text-gray-900"
+          >
+            Mangrove Analysis Assistant
+          </h3>
+          <span
+            class="rounded-full border border-glowdex-teal/40 bg-glowdex-teal/10 px-2.5 py-0.5 text-xs font-bold tracking-wide text-glowdex-green uppercase"
+          >
+            Beta
+          </span>
+        </div>
+        <p
+          class="text-xs text-gray-500"
+        >
+          Cell ID: 21812
+        </p>
+      </div>
+    </div>
+    <div
+      class="p-4 space-y-4 bg-gray-50/50 flex-1 overflow-y-auto"
+    >
+      <div>
+        <div
+          class="flex items-start space-x-3 max-w-[90%] "
+        >
+          <div
+            class="shrink-0 rounded-full p-1.5 mt-0.5 bg-blue-600 text-white"
+          >
+            <svg
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 12 L16 12 L17 15 L16 17 L8 17 L7 15 Z M8 12 L2 6 M2 6 L0.5 4 M2 6 L1 8.5 M16 12 L21 9 M21 9 L22.5 7.5 M21 9 L22.5 10.5 M8 13.5 L4 16 M7.5 15.5 L3.5 18.5 M8 17 L5 21 M16 13.5 L20 16 M16.5 15.5 L20.5 18.5 M16 17 L19 21"
+              />
+            </svg>
+          </div>
+          <div
+            class="rounded-xl px-4 py-2.5 text-sm shadow-sm bg-white border border-gray-100 text-gray-700 prose prose-sm"
+          >
+            <p>
+              A legacy insight.
+            </p>
+          </div>
+        </div>
+        <div
+          class="mt-1.5 px-1 border-t border-gray-100 pt-1.5"
+        >
+          <div
+            class="flex items-center gap-1 text-[10px] text-gray-400 mb-1"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-book-open w-3 h-3"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 7v14"
+              />
+              <path
+                d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+              />
+            </svg>
+            Sources
+          </div>
+          <div
+            class="text-[10px] text-gray-400 leading-relaxed"
+          >
+            <a
+              class="underline hover:text-gray-600 transition-colors"
+              href="https://doi.org/10.1016/j.ecolind.2021.108141"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Sievers et al. (2021)
+            </a>
+            <span
+              class="ml-1 text-gray-300"
+            >
+              ·
+               
+              Results · Methods
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="p-3 bg-white border-t border-gray-200 shrink-0"
+    >
+      <form
+        class="relative flex items-center"
+      >
+        <input
+          class="w-full pl-4 pr-12 py-2.5 bg-gray-50 border rounded-lg text-sm"
+          maxlength="500"
+          placeholder="Ask a follow-up question..."
+          type="text"
+          value=""
+        />
+        <button
+          aria-label="Send follow-up question"
+          class="absolute right-2 p-1.5 text-gray-400 hover:text-blue-600 cursor-pointer disabled:cursor-not-allowed"
+          disabled=""
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-send w-4 h-4"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+            />
+            <path
+              d="m21.854 2.147-10.94 10.939"
+            />
+          </svg>
+        </button>
+      </form>
+      <p
+        class="text-[10px] text-gray-400 text-center px-3 pb-2 leading-relaxed"
+      >
+        AI-generated interpretation · Always verify with an expert ·
+         
+        <a
+          class="underline hover:text-gray-600 transition-colors"
+          href="https://globalwetlandsproject.org"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Get expert guidance
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ChatInterface legacy snapshots (GLO-241) > global answer with statistics and no sources (Sievers fallback), detail open 1`] = `
+<div>
+  <div
+    class="flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm h-[400px]"
+  >
+    <div
+      class="flex items-center space-x-2 bg-gray-50 p-3 border-b border-gray-200 shrink-0"
+    >
+      <div
+        class="bg-blue-100 p-1.5 rounded-md"
+      >
+        <svg
+          class="text-blue-700"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M8 12 L16 12 L17 15 L16 17 L8 17 L7 15 Z M8 12 L2 6 M2 6 L0.5 4 M2 6 L1 8.5 M16 12 L21 9 M21 9 L22.5 7.5 M21 9 L22.5 10.5 M8 13.5 L4 16 M7.5 15.5 L3.5 18.5 M8 17 L5 21 M16 13.5 L20 16 M16.5 15.5 L20.5 18.5 M16 17 L19 21"
+          />
+        </svg>
+      </div>
+      <div>
+        <div
+          class="flex items-center gap-2"
+        >
+          <h3
+            class="text-sm font-bold text-gray-900"
+          >
+            Mangrove Analysis Assistant
+          </h3>
+          <span
+            class="rounded-full border border-glowdex-teal/40 bg-glowdex-teal/10 px-2.5 py-0.5 text-xs font-bold tracking-wide text-glowdex-green uppercase"
+          >
+            Beta
+          </span>
+        </div>
+        <p
+          class="text-xs text-gray-500"
+        >
+          Cell ID: 21812
+        </p>
+      </div>
+    </div>
+    <div
+      class="p-4 space-y-4 bg-gray-50/50 flex-1 overflow-y-auto"
+    >
+      <div>
+        <div
+          class="flex items-start space-x-3 max-w-[90%] "
+        >
+          <div
+            class="shrink-0 rounded-full p-1.5 mt-0.5 bg-blue-600 text-white"
+          >
+            <svg
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 12 L16 12 L17 15 L16 17 L8 17 L7 15 Z M8 12 L2 6 M2 6 L0.5 4 M2 6 L1 8.5 M16 12 L21 9 M21 9 L22.5 7.5 M21 9 L22.5 10.5 M8 13.5 L4 16 M7.5 15.5 L3.5 18.5 M8 17 L5 21 M16 13.5 L20 16 M16.5 15.5 L20.5 18.5 M16 17 L19 21"
+              />
+            </svg>
+          </div>
+          <div
+            class="rounded-xl px-4 py-2.5 text-sm shadow-sm bg-white border border-gray-100 text-gray-700 prose prose-sm"
+          >
+            <p>
+              A legacy insight.
+            </p>
+          </div>
+        </div>
+        <div
+          class="mt-2"
+          data-testid="statistical-detail-toggle"
+        >
+          <button
+            aria-expanded="true"
+            class="flex items-center gap-1.5 text-xs font-medium text-[#0f6e56] hover:text-[#085041] transition-colors pt-2 border-t border-gray-100 w-full"
+            data-testid="toggle-button"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chart-no-axes-column"
+              fill="none"
+              height="13"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="13"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 21v-6"
+              />
+              <path
+                d="M12 21V3"
+              />
+              <path
+                d="M19 21V9"
+              />
+            </svg>
+            Hide
+             statistical detail
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-up ml-auto"
+              fill="none"
+              height="12"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="12"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m18 15-6-6-6 6"
+              />
+            </svg>
+          </button>
+          <div
+            class="mt-2 border border-gray-100 rounded-lg overflow-hidden"
+            data-testid="stats-panel"
+          >
+            <div
+              class="px-3 py-1.5 bg-gray-50 border-b border-gray-100"
+            >
+              <span
+                class="text-[11px] font-medium text-gray-400 uppercase tracking-wider"
+              >
+                Ecological indicators
+              </span>
+            </div>
+            <div
+              class="border-b border-gray-100"
+            >
+              <div
+                style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+              >
+                <span
+                  class="text-xs text-gray-800"
+                >
+                  Fish density
+                </span>
+                <span
+                  class="text-[11px] text-gray-500 text-right"
+                >
+                  above typical range for this typology
+                </span>
+                <span
+                  class="text-xs font-medium text-gray-500 whitespace-nowrap"
+                >
+                  83rd
+                </span>
+              </div>
+              <div
+                class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+              >
+                <div
+                  class="bg-glowdex-green"
+                  style="height: 3px; border-radius: 2px; width: 83%; min-width: 6px;"
+                />
+              </div>
+            </div>
+            <div
+              class="px-3 py-1.5 bg-gray-50 border-b border-gray-100"
+            >
+              <span
+                class="text-[11px] font-medium text-gray-400 uppercase tracking-wider"
+              >
+                Current pressures
+              </span>
+            </div>
+            <div
+              class="border-b border-gray-100"
+            >
+              <div
+                style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+              >
+                <span
+                  class="text-xs text-gray-800"
+                >
+                  Climate pressure
+                </span>
+                <span
+                  class="text-[11px] text-gray-500 text-right"
+                >
+                  exceptionally elevated stress for this typology
+                </span>
+                <span
+                  class="text-xs font-medium text-gray-500 whitespace-nowrap"
+                >
+                  91st
+                </span>
+              </div>
+              <div
+                class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+              >
+                <div
+                  class="bg-red-500"
+                  style="height: 3px; border-radius: 2px; width: 91%; min-width: 6px;"
+                />
+              </div>
+            </div>
+            <div
+              class="px-3 py-2 bg-gray-50 border-t border-gray-100"
+            >
+              <span
+                class="text-[10px] text-gray-400"
+              >
+                Percentile rank within 
+                Typology 3
+                 · Sievers et al. (2021)
+              </span>
+            </div>
+          </div>
+        </div>
+        <div
+          class="mt-1.5 px-1 border-t border-gray-100 pt-1.5"
+        >
+          <div
+            class="flex items-center gap-1 text-[10px] text-gray-400 mb-1"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-book-open w-3 h-3"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 7v14"
+              />
+              <path
+                d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+              />
+            </svg>
+            Sources
+          </div>
+          <div
+            class="text-[10px] text-gray-400 leading-relaxed"
+          >
+            <a
+              class="underline hover:text-gray-600 transition-colors"
+              href="https://doi.org/10.1016/j.ecolind.2021.108141"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Sievers et al. (2021) Ecological Indicators 131:108141
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="p-3 bg-white border-t border-gray-200 shrink-0"
+    >
+      <form
+        class="relative flex items-center"
+      >
+        <input
+          class="w-full pl-4 pr-12 py-2.5 bg-gray-50 border rounded-lg text-sm"
+          maxlength="500"
+          placeholder="Ask a follow-up question..."
+          type="text"
+          value=""
+        />
+        <button
+          aria-label="Send follow-up question"
+          class="absolute right-2 p-1.5 text-gray-400 hover:text-blue-600 cursor-pointer disabled:cursor-not-allowed"
+          disabled=""
+          type="submit"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-send w-4 h-4"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+            />
+            <path
+              d="m21.854 2.147-10.94 10.939"
+            />
+          </svg>
+        </button>
+      </form>
+      <p
+        class="text-[10px] text-gray-400 text-center px-3 pb-2 leading-relaxed"
+      >
+        AI-generated interpretation · Always verify with an expert ·
+         
+        <a
+          class="underline hover:text-gray-600 transition-colors"
+          href="https://globalwetlandsproject.org"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Get expert guidance
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ChatInterface legacy snapshots (GLO-241) > global empty state 1`] = `
+<div>
+  <div
+    class="flex flex-col items-center justify-center h-48 text-gray-500 bg-gray-50 rounded-lg border border-gray-100 p-6 text-center shadow-inner"
+  >
+    <div
+      class="bg-gray-100 p-3 rounded-full mb-3"
+    >
+      <svg
+        class="opacity-40 text-gray-600"
+        fill="none"
+        height="32"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+        width="32"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M8 12 L16 12 L17 15 L16 17 L8 17 L7 15 Z M8 12 L2 6 M2 6 L0.5 4 M2 6 L1 8.5 M16 12 L21 9 M21 9 L22.5 7.5 M21 9 L22.5 10.5 M8 13.5 L4 16 M7.5 15.5 L3.5 18.5 M8 17 L5 21 M16 13.5 L20 16 M16.5 15.5 L20.5 18.5 M16 17 L19 21"
+        />
+      </svg>
+    </div>
+    <p
+      class="text-sm font-semibold text-gray-700"
+    >
+      No Location Selected
+    </p>
+    <p
+      class="text-xs mt-2 opacity-80 max-w-[200px]"
+    >
+      Click a grid cell to view contextual analysis.
+    </p>
+  </div>
+</div>
+`;

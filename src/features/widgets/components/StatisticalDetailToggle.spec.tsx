@@ -138,3 +138,19 @@ describe('StatisticalDetailToggle', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+// Baseline for the live (legacy) dataset, taken before GLO-241: must not change.
+describe('StatisticalDetailToggle legacy snapshot (GLO-241)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('open panel', () => {
+    const { container } = render(
+      <StatisticalDetailToggle statistics={ecologicalStats} />,
+    );
+    fireEvent.click(screen.getByTestId('toggle-button'));
+
+    expect(container).toMatchSnapshot();
+  });
+});

@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi, afterEach } from 'vitest';
@@ -245,5 +245,78 @@ describe('ChatInterface sources (GLO-207)', () => {
       screen.queryByRole('link', { name: /UWC field survey/ }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Sievers/)).not.toBeInTheDocument();
+  });
+});
+
+// Baseline for the live (legacy) dataset, taken before GLO-241's bundle work:
+// these snapshots must not change.
+describe('ChatInterface legacy snapshots (GLO-241)', () => {
+  const legacyStatistics: InsightResponse['statistics'] = {
+    summaries: [
+      {
+        key: 'mang_fish_dens',
+        indicator: 'Fish density',
+        groupingLabel: 'Cluster_3',
+        cellValue: 2230,
+        min: 0,
+        q1: 25,
+        median: 50,
+        q3: 75,
+        max: 100,
+        percentile: 83,
+        sampledDistribution: [],
+      },
+      {
+        key: 'pressure_mangrove_climate_current',
+        indicator: 'Climate pressure',
+        groupingLabel: 'Cluster_3',
+        cellValue: 1.51,
+        min: 0,
+        q1: 0.5,
+        median: 1,
+        q3: 1.5,
+        max: 2,
+        percentile: 91,
+        sampledDistribution: [],
+      },
+    ],
+  };
+
+  it('global answer with statistics and no sources (Sievers fallback), detail open', () => {
+    const { container } = renderChat({
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        text: 'A legacy insight.',
+        statistics: legacyStatistics,
+      }),
+    });
+    fireEvent.click(screen.getByTestId('toggle-button'));
+
+    expect(container).toMatchSnapshot();
+  });
+
+  it('global answer with returned sources', () => {
+    const { container } = renderChat({
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        text: 'A legacy insight.',
+        sources: [
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Results',
+            doi: '10.1016/j.ecolind.2021.108141',
+          },
+          { citation: 'Sievers et al. (2021)', section: 'Methods' },
+        ],
+      }),
+    });
+
+    expect(container).toMatchSnapshot();
+  });
+
+  it('global empty state', () => {
+    const { container } = renderChat({ selectedCellId: null });
+
+    expect(container).toMatchSnapshot();
   });
 });
