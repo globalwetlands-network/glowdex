@@ -1,0 +1,227 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`StatisticalDetailToggle legacy snapshot (GLO-241) > open panel 1`] = `
+<div>
+  <div
+    class="mt-2"
+    data-testid="statistical-detail-toggle"
+  >
+    <button
+      aria-expanded="true"
+      class="flex items-center gap-1.5 text-xs font-medium text-[#0f6e56] hover:text-[#085041] transition-colors pt-2 border-t border-gray-100 w-full"
+      data-testid="toggle-button"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-chart-no-axes-column"
+        fill="none"
+        height="13"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="13"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5 21v-6"
+        />
+        <path
+          d="M12 21V3"
+        />
+        <path
+          d="M19 21V9"
+        />
+      </svg>
+      Hide
+       statistical detail
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-chevron-up ml-auto"
+        fill="none"
+        height="12"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="12"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="m18 15-6-6-6 6"
+        />
+      </svg>
+    </button>
+    <div
+      class="mt-2 border border-gray-100 rounded-lg overflow-hidden"
+      data-testid="stats-panel"
+    >
+      <div
+        class="px-3 py-1.5 bg-gray-50 border-b border-gray-100"
+      >
+        <span
+          class="text-[11px] font-medium text-gray-400 uppercase tracking-wider"
+        >
+          Ecological indicators
+        </span>
+      </div>
+      <div
+        class="border-b border-gray-100"
+      >
+        <div
+          style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+        >
+          <span
+            class="text-xs text-gray-800"
+          >
+            Fish density
+          </span>
+          <span
+            class="text-[11px] text-gray-500 text-right"
+          >
+            above typical range for this typology
+          </span>
+          <span
+            class="text-xs font-medium text-gray-500 whitespace-nowrap"
+          >
+            83rd
+          </span>
+        </div>
+        <div
+          class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+        >
+          <div
+            class="bg-glowdex-green"
+            style="height: 3px; border-radius: 2px; width: 83%; min-width: 6px;"
+          />
+        </div>
+      </div>
+      <div
+        class="border-b border-gray-100"
+      >
+        <div
+          style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+        >
+          <span
+            class="text-xs text-gray-800"
+          >
+            Species threat score
+          </span>
+          <span
+            class="text-[11px] text-gray-500 text-right"
+          >
+            above typical threat level for this typology
+          </span>
+          <span
+            class="text-xs font-medium text-gray-500 whitespace-nowrap"
+          >
+            86th
+          </span>
+        </div>
+        <div
+          class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+        >
+          <div
+            class="bg-red-500"
+            style="height: 3px; border-radius: 2px; width: 86%; min-width: 6px;"
+          />
+        </div>
+      </div>
+      <div
+        class="px-3 py-1.5 bg-gray-50 border-b border-gray-100"
+      >
+        <span
+          class="text-[11px] font-medium text-gray-400 uppercase tracking-wider"
+        >
+          Current pressures
+        </span>
+      </div>
+      <div
+        class="border-b border-gray-100"
+      >
+        <div
+          style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+        >
+          <span
+            class="text-xs text-gray-800"
+          >
+            Climate pressure
+          </span>
+          <span
+            class="text-[11px] text-gray-500 text-right"
+          >
+            exceptionally elevated stress for this typology
+          </span>
+          <span
+            class="text-xs font-medium text-gray-500 whitespace-nowrap"
+          >
+            91st
+          </span>
+        </div>
+        <div
+          class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+        >
+          <div
+            class="bg-red-500"
+            style="height: 3px; border-radius: 2px; width: 91%; min-width: 6px;"
+          />
+        </div>
+      </div>
+      <div
+        class="px-3 py-1.5 bg-gray-50 border-b border-gray-100"
+      >
+        <span
+          class="text-[11px] font-medium text-gray-400 uppercase tracking-wider"
+        >
+          Pressure trends
+        </span>
+      </div>
+      <div
+        class="border-b border-gray-100"
+      >
+        <div
+          style="display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px 12px 4px;"
+        >
+          <span
+            class="text-xs text-gray-800"
+          >
+            Climate trend
+          </span>
+          <span
+            class="text-[11px] text-gray-500 text-right"
+          >
+            increasing at typical rate for this typology
+          </span>
+          <span
+            class="text-xs font-medium text-gray-500 whitespace-nowrap"
+          >
+            66th
+          </span>
+        </div>
+        <div
+          class="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full"
+        >
+          <div
+            class="bg-amber-500"
+            style="height: 3px; border-radius: 2px; width: 66%; min-width: 6px;"
+          />
+        </div>
+      </div>
+      <div
+        class="px-3 py-2 bg-gray-50 border-t border-gray-100"
+      >
+        <span
+          class="text-[10px] text-gray-400"
+        >
+          Percentile rank within 
+          Typology 1
+           · Sievers et al. (2021)
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+`;

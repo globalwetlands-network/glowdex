@@ -15,3 +15,11 @@ export function getOrdinalSuffix(n: number): string {
 export function formatPercentile(percentile: number): string {
   return `${Math.round(percentile)}${getOrdinalSuffix(Math.round(percentile))}`;
 }
+
+/**
+ * Formats an indicator value compactly but precisely: up to 4 dp, trailing
+ * zeros trimmed. e.g., 0.95600 -> "0.956", 2230 -> "2230"
+ */
+export function formatNumber(value: number): string {
+  return Number(value.toFixed(4)).toString();
+}

@@ -1,12 +1,20 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import type { InsightResponse, LocalSiteContext } from '@/api/types';
-import { ChatInterface } from './ChatInterface';
+import { ChatInterface, type ChatBundleContext } from './ChatInterface';
 
 vi.mock('posthog-js/react', () => ({
   usePostHog: () => ({ capture: vi.fn() }),
+}));
+
+// The bundle's own manifest supplies `{profile_term}` (GLO-241).
+vi.mock('@/data/loaders/loadContextCopy', () => ({
+  loadContextTokens: vi.fn(() =>
+    Promise.resolve({ profile_term: 'condition profile' }),
+  ),
+  loadContextMinGroupSize: vi.fn(() => Promise.resolve(null)),
 }));
 
 const insight: InsightResponse = {
@@ -245,5 +253,266 @@ describe('ChatInterface sources (GLO-207)', () => {
       screen.queryByRole('link', { name: /UWC field survey/ }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Sievers/)).not.toBeInTheDocument();
+  });
+});
+
+// Baseline for the live (legacy) dataset, taken before GLO-241's bundle work:
+// these snapshots must not change.
+describe('ChatInterface legacy snapshots (GLO-241)', () => {
+  const legacyStatistics: InsightResponse['statistics'] = {
+    summaries: [
+      {
+        key: 'mang_fish_dens',
+        indicator: 'Fish density',
+        groupingLabel: 'Cluster_3',
+        cellValue: 2230,
+        min: 0,
+        q1: 25,
+        median: 50,
+        q3: 75,
+        max: 100,
+        percentile: 83,
+        sampledDistribution: [],
+      },
+      {
+        key: 'pressure_mangrove_climate_current',
+        indicator: 'Climate pressure',
+        groupingLabel: 'Cluster_3',
+        cellValue: 1.51,
+        min: 0,
+        q1: 0.5,
+        median: 1,
+        q3: 1.5,
+        max: 2,
+        percentile: 91,
+        sampledDistribution: [],
+      },
+    ],
+  };
+
+  it('global answer with statistics and no sources (Sievers fallback), detail open', () => {
+    const { container } = renderChat({
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        text: 'A legacy insight.',
+        statistics: legacyStatistics,
+      }),
+    });
+    fireEvent.click(screen.getByTestId('toggle-button'));
+
+    expect(container).toMatchSnapshot();
+  });
+
+  it('global answer with returned sources', () => {
+    const { container } = renderChat({
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        text: 'A legacy insight.',
+        sources: [
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Results',
+            doi: '10.1016/j.ecolind.2021.108141',
+          },
+          { citation: 'Sievers et al. (2021)', section: 'Methods' },
+        ],
+      }),
+    });
+
+    expect(container).toMatchSnapshot();
+  });
+
+  it('global empty state', () => {
+    const { container } = renderChat({ selectedCellId: null });
+
+    expect(container).toMatchSnapshot();
+  });
+});
+
+describe('ChatInterface with a context bundle (GLO-241)', () => {
+  const bundleCell: NonNullable<ChatBundleContext['cell']> = {
+    cellId: 21812,
+    country: 'Kenya',
+    iso: 'KEN',
+    profileId: 1,
+    alternativeProfileId: 2,
+    confidence: { baseFitPct: 87, penaltyPct: 1, finalConfidencePct: 86 },
+    mangAreaHa: 250.5,
+    indicators: [
+      {
+        key: 'mang_fish_dens',
+        status: 'measured',
+        value: 12,
+        imputed: false,
+        percentile: 22,
+        band: null,
+        tieShare: 0.1,
+        profileStats: {
+          min: 0,
+          q1: 1,
+          median: 2,
+          q3: 3,
+          max: 4,
+          n: 50,
+          sampledDistribution: [],
+        },
+      },
+    ],
+  };
+  const bundle: ChatBundleContext = {
+    cell: bundleCell,
+    indicators: [
+      {
+        key: 'mang_fish_dens',
+        label: 'Fish density',
+        units: 'individuals per 100 m²',
+        dimension: 'function',
+        habitat: 'all',
+        direction: 1,
+        description: 'Estimated density of commercially important fish',
+      },
+    ],
+  };
+
+  it('renders no sources footer when the API returns no sources', () => {
+    renderChat({
+      bundle,
+      initialInsight: makeInsight({ gridCellId: 21812, sources: [] }),
+    });
+
+    expect(screen.queryByText('Sources')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sievers/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('bundle-sources')).not.toBeInTheDocument();
+  });
+
+  it('renders every returned source, linking the DOI or the URL', () => {
+    renderChat({
+      bundle,
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        sources: [
+          {
+            key: 'gmw',
+            citation: 'Bunting et al. (2022) Global Mangrove Watch',
+            type: 'dataset',
+            doi: '10.3390/rs14153657',
+          },
+          {
+            key: 'fish',
+            citation: 'zu Ermgassen et al. (2020) Fish density model',
+            type: 'model',
+            url: 'https://example.org/fish',
+          },
+          { key: 'notes', citation: 'Field notes', type: 'other' },
+        ],
+      }),
+    });
+
+    const footer = screen.getByTestId('bundle-sources');
+    expect(screen.getByRole('link', { name: /Bunting et al/ })).toHaveAttribute(
+      'href',
+      'https://doi.org/10.3390/rs14153657',
+    );
+    expect(
+      screen.getByRole('link', { name: /zu Ermgassen et al/ }),
+    ).toHaveAttribute('href', 'https://example.org/fish');
+    expect(screen.getByText('Field notes').closest('a')).toBeNull();
+    expect(footer).not.toHaveTextContent(/Sievers/);
+  });
+
+  it('lists a repeated citation once and keeps a full-URL DOI intact', () => {
+    // As the API returns retrieved literature: one entry per section, with
+    // `doi` already a full URL.
+    renderChat({
+      bundle,
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        sources: [
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Results',
+            doi: 'https://doi.org/10.1016/j.ecolind.2021.108141',
+          },
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Methods',
+            doi: 'https://doi.org/10.1016/j.ecolind.2021.108141',
+          },
+        ],
+      }),
+    });
+
+    const links = screen.getAllByRole('link', {
+      name: 'Sievers et al. (2021)',
+    });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://doi.org/10.1016/j.ecolind.2021.108141',
+    );
+  });
+
+  it('says "tile", not "cell", in its own text', () => {
+    renderChat({ bundle, initialInsight: makeInsight({ gridCellId: 21812 }) });
+
+    expect(screen.getByText('Tile ID: 21812')).toBeInTheDocument();
+    expect(screen.queryByText(/Cell ID/)).not.toBeInTheDocument();
+  });
+
+  it('empty state asks for a tile', () => {
+    renderChat({ bundle, selectedCellId: null });
+
+    expect(
+      screen.getByText('Click a tile to view contextual analysis.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/grid cell/)).not.toBeInTheDocument();
+  });
+
+  it('shows the bundle statistical detail, never the legacy one', () => {
+    renderChat({
+      bundle,
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        statistics: {
+          summaries: [
+            {
+              key: 'mang_fish_dens',
+              indicator: 'Fish density',
+              groupingLabel: 'Cluster_3',
+              cellValue: 2230,
+              min: 0,
+              q1: 1,
+              median: 2,
+              q3: 3,
+              max: 4,
+              percentile: 83,
+              sampledDistribution: [],
+            },
+          ],
+        },
+      }),
+    });
+
+    expect(screen.getByTestId('bundle-statistical-detail')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('statistical-detail-toggle'),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('toggle-button'));
+    expect(screen.getByText('22nd percentile')).toBeInTheDocument();
+    expect(screen.queryByText(/typology/)).not.toBeInTheDocument();
+  });
+
+  it('shows no statistical detail until the tile statistics load', () => {
+    renderChat({
+      bundle: { ...bundle, cell: null },
+      initialInsight: makeInsight({ gridCellId: 21812 }),
+    });
+
+    expect(
+      screen.queryByTestId('bundle-statistical-detail'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('statistical-detail-toggle'),
+    ).not.toBeInTheDocument();
   });
 });

@@ -52,10 +52,18 @@ export type InsightRequest = InsightSubject & {
   contextId?: string;
 };
 
+/**
+ * One source behind an answer. Legacy answers carry `section`; a dataset with
+ * a context bundle uses the agreed shape `{ key, citation, type, doi?, url? }`
+ * (GLO-238, GLO-241).
+ */
 export interface InsightSource {
   citation: string;
-  section: string;
+  section?: string;
   doi?: string;
+  key?: string;
+  type?: string;
+  url?: string;
 }
 
 export interface InsightResponse {
@@ -128,6 +136,12 @@ export interface BundleCellIndicator {
   /** Percentile rank 0–100 within the cell's profile. */
   percentile: number | null;
   band: LabelBand | null;
+  /**
+   * Share (0–1) of measured cells in the profile with the same value; null
+   * when there is no value. A measured value with a null `percentile` is
+   * unranked because this share is too high (GLO-246).
+   */
+  tieShare: number | null;
   profileStats: ProfileIndicatorStats | null;
 }
 
