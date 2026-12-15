@@ -28,10 +28,11 @@ const SUPERSCRIPT: Record<string, string> = {
 };
 
 /**
- * `sanitizePdfText`, plus superscripts in units: jsPDF's standard fonts have
- * ¹ ² ³ but no superscript minus or ⁰ ⁴–⁹, so "year⁻¹" would print as a
- * stray glyph. Such a run becomes caret notation ("year^-1"); a run the
- * fonts can draw (e.g. "km²") is kept.
+ * `sanitizePdfText`, plus superscripts: jsPDF's standard fonts have ¹ ² ³ but
+ * no superscript minus or ⁰ ⁴–⁹, which would print as stray glyphs. A run the
+ * fonts can draw (e.g. "km²") is kept; any other run becomes caret notation
+ * ("10⁴" → "10^4"). Units go through `formatPdfUnits` first, so a negative
+ * exponent in a unit reads as a slash, never a caret.
  */
 export function sanitizeBundlePdfText(text: string): string {
   return sanitizePdfText(text).replace(/[⁻⁰¹²³⁴-⁹]+/g, (run) =>
@@ -39,6 +40,33 @@ export function sanitizeBundlePdfText(text: string): string {
       ? run
       : `^${[...run].map((c) => SUPERSCRIPT[c]).join('')}`,
   );
+}
+
+/** A unit factor with a superscript exponent, e.g. "km²" or "year⁻¹". */
+const UNIT_FACTOR = /^(.+?)(⁻?)([⁰¹²³⁴-⁹]+)$/u;
+
+/**
+ * Writes a unit with negative exponents in slash form, for the PDF:
+ * "km² year⁻¹" → "km²/year", "% year⁻¹" → "%/year", "m s⁻²" → "m/s²",
+ * "kg m⁻² s⁻¹" → "kg/(m² s)", "s⁻¹" → "1/s". Factors are separated by spaces;
+ * a unit with no negative exponent is returned unchanged.
+ */
+export function formatPdfUnits(units: string): string {
+  const numerator: string[] = [];
+  const denominator: string[] = [];
+  for (const factor of units.trim().split(/\s+/)) {
+    const match = UNIT_FACTOR.exec(factor);
+    if (!match || !match[2]) {
+      numerator.push(factor);
+      continue;
+    }
+    const [, base, , exponent] = match;
+    denominator.push(exponent === '¹' ? base : `${base}${exponent}`);
+  }
+  if (denominator.length === 0) return units;
+  const over =
+    denominator.length === 1 ? denominator[0] : `(${denominator.join(' ')})`;
+  return `${numerator.length ? numerator.join(' ') : '1'}/${over}`;
 }
 
 /** Height of a group's heading, table header and first row, kept together. */
@@ -216,7 +244,7 @@ export async function renderBundleCellSummaryPdf(
         body: group.indicators.map((ind) =>
           [
             ind.label,
-            ind.units ?? EMPTY,
+            ind.units ? formatPdfUnits(ind.units) : EMPTY,
             ind.value ?? EMPTY,
             ind.percentile ?? EMPTY,
             ind.reading ?? EMPTY,

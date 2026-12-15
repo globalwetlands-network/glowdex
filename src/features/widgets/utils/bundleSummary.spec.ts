@@ -21,6 +21,7 @@ import {
 import { buildCellSummary } from './buildCellSummary';
 import {
   generateBundleCellSummaryPdf,
+  formatPdfUnits,
   renderBundleCellSummaryPdf,
   sanitizeBundlePdfText,
 } from './generateBundleCellSummaryPdf';
@@ -372,20 +373,24 @@ describe('renderBundleCellSummaryPdf (GLO-249)', () => {
   });
 });
 
-describe('sanitizeBundlePdfText (GLO-249)', () => {
+describe('formatPdfUnits (GLO-249)', () => {
   it.each([
-    // The real units in indicators.csv.
-    ['km² year⁻¹', 'km² year^-1'],
+    // The real rate units in indicators.csv.
+    ['km² year⁻¹', 'km²/year'],
+    ['% year⁻¹', '%/year'],
+    ['m s⁻²', 'm/s²'],
+    ['kg m⁻² s⁻¹', 'kg/(m² s)'],
+    ['s⁻¹', '1/s'],
+    // No negative exponent: unchanged.
     ['individuals/100 m²', 'individuals/100 m²'],
+    ['km²', 'km²'],
     ['Mg/ha', 'Mg/ha'],
-    ['m³', 'm³'],
-    ['s⁻²', 's^-2'],
-    ['10⁴ ha', '10^4 ha'],
-  ])('%s → %s', (raw, safe) => {
-    expect(sanitizeBundlePdfText(raw)).toBe(safe);
+    ['rescaled 0 - 1', 'rescaled 0 - 1'],
+  ])('%s → %s', (raw, formatted) => {
+    expect(formatPdfUnits(raw)).toBe(formatted);
   });
 
-  it('draws a unit the standard fonts lack in caret notation', async () => {
+  it('draws every unit with a negative exponent in slash form', async () => {
     resetPdfRecording();
     const rateUnits = indicators.map((i) =>
       i.key === 'mang_loss' ? { ...i, units: 'km² year⁻¹' } : i,
@@ -393,7 +398,18 @@ describe('sanitizeBundlePdfText (GLO-249)', () => {
     await renderBundleCellSummaryPdf(
       buildBundleCellSummary(input({ indicators: rateUnits })),
     );
-    expect(recordedStrings()).toContain('km² year^-1');
-    expect(recordedStrings().join(' ')).not.toContain('⁻');
+    const strings = recordedStrings();
+    expect(strings).toContain('km²/year');
+    expect(strings.join(' ')).not.toMatch(/[⁻^]/);
+  });
+});
+
+describe('sanitizeBundlePdfText (GLO-249)', () => {
+  it.each([
+    ['individuals/100 m²', 'individuals/100 m²'],
+    ['m³', 'm³'],
+    ['10⁴ ha', '10^4 ha'],
+  ])('%s → %s', (raw, safe) => {
+    expect(sanitizeBundlePdfText(raw)).toBe(safe);
   });
 });
