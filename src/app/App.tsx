@@ -55,6 +55,7 @@ function AppShell() {
     geojson,
     profileScheme,
     indicators,
+    datasetVersion,
     localSites,
     isLoading,
     error,
@@ -637,6 +638,7 @@ function AppShell() {
         statisticalSummaries={legacyStats?.summaries}
         bundleCell={bundleCell}
         indicators={indicators}
+        datasetVersion={datasetVersion}
         isLoading={isLoading}
         visibleCellCount={filteredGridCells.filter((c) => c.mangroves).length}
         onSpeciesLayerToggle={handleSpeciesLayerToggle}
@@ -680,6 +682,7 @@ function AppShell() {
       legacyStats,
       bundleCell,
       indicators,
+      datasetVersion,
       isLoading,
       filteredGridCells,
       handleSpeciesLayerToggle,

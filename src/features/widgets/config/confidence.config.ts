@@ -41,3 +41,12 @@ export function formatConfidence(finalPct: number): FormattedConfidence {
         : 'Low';
   return { pct, band };
 }
+
+/**
+ * The confidence line as the side panel shows it, e.g. "82% — High
+ * confidence". Shared with the summary download (GLO-249) so both read the
+ * same.
+ */
+export function confidenceText({ pct, band }: FormattedConfidence): string {
+  return `${pct}% — ${band} confidence`;
+}

@@ -1,6 +1,35 @@
-import type { BundleCellIndicator } from '@/api/types';
+import type { BundleCellContext, BundleCellIndicator } from '@/api/types';
 import { DEFAULT_MIN_GROUP_SIZE } from '@/data/hooks/useContextSettings';
+import type { Indicator } from '@/features/widgets/types/indicator.types';
 import { formatNumber, formatPercentile } from '@/utils/formatters';
+
+/** One listed indicator: its `indicators.csv` row and the tile's value. */
+export interface BundleIndicatorRow {
+  meta: Indicator;
+  cell: BundleCellIndicator;
+}
+
+/**
+ * The tile's indicators to list, grouped by `indicators.csv` group, both in
+ * file order: only rows in `indicators` (the `show_in_app` ones) that the
+ * tile has. Shared by the statistical detail panel and the summary download
+ * (GLO-249) so both list and group the same indicators.
+ */
+export function groupBundleIndicators(
+  cell: BundleCellContext,
+  indicators: readonly Indicator[],
+): Map<string, BundleIndicatorRow[]> {
+  const byKey = new Map(cell.indicators.map((i) => [i.key, i]));
+  const groups = new Map<string, BundleIndicatorRow[]>();
+  for (const meta of indicators) {
+    const cellIndicator = byKey.get(meta.key);
+    if (!cellIndicator) continue;
+    const rows = groups.get(meta.dimension) ?? [];
+    rows.push({ meta, cell: cellIndicator });
+    groups.set(meta.dimension, rows);
+  }
+  return groups;
+}
 
 /**
  * Heading for an `indicators.csv` group key: `pressure_current` →

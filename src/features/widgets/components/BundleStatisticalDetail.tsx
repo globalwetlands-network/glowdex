@@ -2,17 +2,14 @@ import { useState } from 'react';
 import { BarChart2, ChevronDown, ChevronUp } from 'lucide-react';
 import { usePostHog } from 'posthog-js/react';
 
-import type { BundleCellContext, BundleCellIndicator } from '@/api/types';
+import type { BundleCellContext } from '@/api/types';
 import type { Indicator } from '@/features/widgets/types/indicator.types';
 import {
   describeIndicator,
+  groupBundleIndicators,
   groupHeading,
+  type BundleIndicatorRow as BundleRow,
 } from '../utils/bundleIndicatorDetail';
-
-interface BundleRow {
-  meta: Indicator;
-  cell: BundleCellIndicator;
-}
 
 function IndicatorRow({
   row,
@@ -107,15 +104,7 @@ export function BundleStatisticalDetail({
   const posthog = usePostHog();
   const [isOpen, setIsOpen] = useState(false);
 
-  const byKey = new Map(cell.indicators.map((i) => [i.key, i]));
-  const groups = new Map<string, BundleRow[]>();
-  for (const meta of indicators) {
-    const cellIndicator = byKey.get(meta.key);
-    if (!cellIndicator) continue;
-    const rows = groups.get(meta.dimension) ?? [];
-    rows.push({ meta, cell: cellIndicator });
-    groups.set(meta.dimension, rows);
-  }
+  const groups = groupBundleIndicators(cell, indicators);
   if (groups.size === 0) return null;
 
   const profileTerm = tokens?.profile_term ?? null;

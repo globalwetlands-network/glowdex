@@ -1,4 +1,5 @@
 import { render, screen, cleanup, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
@@ -36,7 +37,20 @@ vi.mock('@/features/widgets/components/SelectionPanel', () => ({
   SelectionPanel: () => <div data-testid="selection-panel" />,
 }));
 vi.mock('@/features/widgets/components/DownloadSummaryButton', () => ({
-  DownloadSummaryButton: () => <div data-testid="download-summary" />,
+  DownloadSummaryButton: ({
+    bundle,
+  }: {
+    bundle?: { cell: { cellId: number }; datasetVersion: string | null };
+  }) => (
+    <div
+      data-testid="download-summary"
+      data-bundle={
+        bundle
+          ? `cell-${bundle.cell.cellId}@${bundle.datasetVersion}`
+          : 'legacy'
+      }
+    />
+  ),
 }));
 vi.mock('@/components/widgets/SpeciesSpotlight', () => ({
   SpeciesSpotlightWidget: () => <div data-testid="species-spotlight" />,
@@ -102,7 +116,11 @@ function renderPanel(overrides: Partial<ComponentProps<typeof SidePanel>>) {
     partners: [],
     ...overrides,
   };
-  return render(<SidePanel {...props} />);
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SidePanel {...props} />
+    </QueryClientProvider>,
+  );
 }
 
 describe('SidePanel mode gating (GLO-207)', () => {
@@ -211,25 +229,43 @@ describe('SidePanel with a context bundle (GLO-241)', () => {
   it('legacy: keeps the download button and gives the assistant no bundle', () => {
     renderPanel({ selectedCell: cell });
 
-    expect(screen.getByTestId('download-summary')).toBeInTheDocument();
+    expect(screen.getByTestId('download-summary')).toHaveAttribute(
+      'data-bundle',
+      'legacy',
+    );
     expect(screen.getByTestId('assistant-global')).toHaveAttribute(
       'data-bundle',
       'legacy',
     );
   });
 
-  it('bundle: hides the download button and passes the tile to the assistant', () => {
+  it('bundle: shows the bundle download (GLO-249) and passes the tile to the assistant', () => {
     renderPanel({
       selectedCell: cell,
       profileScheme: K7_SCHEME,
       activeScale: 7,
       bundleCell,
+      datasetVersion: '2026.12.1',
     });
 
-    expect(screen.queryByTestId('download-summary')).not.toBeInTheDocument();
+    expect(screen.getByTestId('download-summary')).toHaveAttribute(
+      'data-bundle',
+      'cell-18684@2026.12.1',
+    );
     expect(screen.getByTestId('assistant-global')).toHaveAttribute(
       'data-bundle',
       'cell-18684',
     );
+  });
+
+  it('bundle: no download until the selected tile’s statistics have loaded', () => {
+    renderPanel({
+      selectedCell: cell,
+      profileScheme: K7_SCHEME,
+      activeScale: 7,
+      bundleCell: { ...bundleCell, cellId: 99999 },
+    });
+
+    expect(screen.queryByTestId('download-summary')).not.toBeInTheDocument();
   });
 });
