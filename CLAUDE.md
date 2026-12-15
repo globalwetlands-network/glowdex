@@ -138,6 +138,19 @@ a separate repo, so also add the var to `mbcam-test`'s `deploy.yml` and its Acti
   empty in `deploy-pages.yml`, so live events are unchanged. Turn PostHog on for the test site (`VITE_PUBLIC_POSTHOG_ENABLED` in
   `mbcam-test`) only once its build sets this label.
 
+## Standing rules (7-profile model)
+
+- **Old model and new model never mix** (decided 2 December 2026). A dataset with a context
+  bundle uses bundle data and text only; a dataset without one uses the legacy code path only.
+  No fallback from one to the other: a missing or placeholder bundle item is left out or
+  reported as unavailable, never filled from legacy text.
+- **The term is "tile"** in all new-model text: prompts, UI copy and docs. Code identifiers,
+  API fields and file and column names (`cell_id`, `gridCellId`, `ai-context-cells.csv`) keep
+  "cell". Legacy text is unchanged.
+- **Machine-specific notes** (reference folders, the local model delivery, `.env` for
+  worktrees, Google Cloud account, local publish commands) live in a CLAUDE.md in the parent
+  folder, outside this repository. Never add personal machine paths here.
+
 ## Workflow
 
 - One Linear issue, one worktree, one branch, one PR. Create it with `git worktree add --no-track -b feature/glo-<number>-<kebab-slug> ~/Code/mbcam/worktrees/web-glo-<number> origin/develop` (or `chore/<slug>`). Without `--no-track`, a push can land on `develop`.
@@ -145,7 +158,8 @@ a separate repo, so also add the var to `mbcam-test`'s `deploy.yml` and its Acti
 - When the work is done: run test, lint and type-check, and stop if anything fails. Then commit with a Conventional Commits message, e.g. `feat(ai): context bundle loader (GLO-233)`, and push with `git push -u origin HEAD`.
 - Then run `/pr-review` against the Linear issue's Definition of Done, then `/ship-pr`.
 - Sessions may commit and push their own feature branch. Never merge, never push to `develop` or `main`, never force-push. The maintainer merges.
-- After Copilot has reviewed (usually a few minutes), the maintainer asks for `/copilot-comments`.
+- Set the Linear issue to **In Progress** when the session starts work on it and to **In Review** when the PR opens. Never set **Done**; the maintainer does.
+- `/ship-pr` waits at most 10 minutes for Copilot's review (and stops at once on a quota error), then finishes without it. Later, the maintainer asks for `/copilot-comments`.
 - PRs target `develop` (though `main` remains the default branch). Fill out `.github/pull_request_template.md`.
 - **Release PRs (`develop` → `main`) must use "Create a merge commit", never squash.** A squash
   leaves `main` with a commit `develop` doesn't have, so the next release PR conflicts on every
