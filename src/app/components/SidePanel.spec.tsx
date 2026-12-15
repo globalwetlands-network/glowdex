@@ -1,5 +1,6 @@
 import { render, screen, cleanup, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { CONTEXT_SETTINGS_QUERY_KEY } from '@/data/hooks/useContextSettings';
 import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
@@ -81,7 +82,20 @@ const localSiteContext: LocalSiteContext = {
   ],
 };
 
-function renderPanel(overrides: Partial<ComponentProps<typeof SidePanel>>) {
+function renderPanel({
+  contextSettingsLoaded = true,
+  ...overrides
+}: Partial<ComponentProps<typeof SidePanel>> & {
+  /** Whether the bundle's own manifest settings are already in the cache. */
+  contextSettingsLoaded?: boolean;
+}) {
+  const client = new QueryClient();
+  if (contextSettingsLoaded) {
+    client.setQueryData(CONTEXT_SETTINGS_QUERY_KEY, {
+      tokens: { profile_term: 'condition profile' },
+      minGroupSize: 20,
+    });
+  }
   const props: ComponentProps<typeof SidePanel> = {
     mode: 'global',
     filterState: {
@@ -117,7 +131,7 @@ function renderPanel(overrides: Partial<ComponentProps<typeof SidePanel>>) {
     ...overrides,
   };
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <SidePanel {...props} />
     </QueryClientProvider>,
   );
@@ -256,6 +270,18 @@ describe('SidePanel with a context bundle (GLO-241)', () => {
       'data-bundle',
       'cell-18684',
     );
+  });
+
+  it('bundle: no download until the bundle’s own settings have loaded', () => {
+    renderPanel({
+      selectedCell: cell,
+      profileScheme: K7_SCHEME,
+      activeScale: 7,
+      bundleCell,
+      contextSettingsLoaded: false,
+    });
+
+    expect(screen.queryByTestId('download-summary')).not.toBeInTheDocument();
   });
 
   it('bundle: no download until the selected tile’s statistics have loaded', () => {

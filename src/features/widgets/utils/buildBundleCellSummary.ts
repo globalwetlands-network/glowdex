@@ -38,8 +38,8 @@ export interface BundleSummaryGroup {
 }
 
 export interface BundleSummaryProfile {
-  /** As the side panel shows it: the profile's name. */
-  name: string;
+  /** As the side panel shows it: the profile's name; null if not in profiles.csv. */
+  name: string | null;
   description: string | null;
   /** The side panel's confidence line, e.g. "82% — High confidence". */
   confidence: string;
@@ -55,7 +55,7 @@ export interface BundleCellSummary {
   location: CellSummaryLocation;
   /** Heading for the profile section: the bundle's `profile_term`, capitalised. */
   profileHeading: string;
-  profile: BundleSummaryProfile | null;
+  profile: BundleSummaryProfile;
   groups: BundleSummaryGroup[];
   /** "Percentiles are within this tile's …", or null if the term is unknown. */
   footnote: string | null;
@@ -134,18 +134,16 @@ export function buildBundleCellSummary({
     profileHeading: profileTerm
       ? profileTerm.charAt(0).toUpperCase() + profileTerm.slice(1)
       : scheme.term,
-    profile: profile
-      ? {
-          name: profile.name ?? profile.label,
-          description: profile.description ?? profile.shortDescription ?? null,
-          confidence: confidenceText(
-            formatConfidence(bundleCell.confidence.finalConfidencePct),
-          ),
-          nextClosest: alternativeName
-            ? `Next closest: ${alternativeName}`
-            : null,
-        }
-      : null,
+    // As in the side panel header: confidence and next closest show even
+    // when the profile itself is not in profiles.csv.
+    profile: {
+      name: profile ? (profile.name ?? profile.label) : null,
+      description: profile?.description ?? profile?.shortDescription ?? null,
+      confidence: confidenceText(
+        formatConfidence(bundleCell.confidence.finalConfidencePct),
+      ),
+      nextClosest: alternativeName ? `Next closest: ${alternativeName}` : null,
+    },
     groups,
     footnote: profileTerm
       ? `Percentiles are within this tile's ${profileTerm}.`

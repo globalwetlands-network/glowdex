@@ -166,21 +166,22 @@ export async function renderBundleCellSummaryPdf(
 
   // --- Condition profile, as in the side panel header ---
   heading(summary.profileHeading);
-  if (summary.profile) {
-    paragraph(summary.profile.name, { bold: true });
-    paragraph(summary.profile.confidence);
-    if (summary.profile.nextClosest) {
-      paragraph(summary.profile.nextClosest, { size: 9, color: MUTED });
-    }
-    if (summary.profile.description) {
-      y += LINE * 0.3;
-      paragraph(summary.profile.description);
-    }
+  const { profile } = summary;
+  if (profile.name) {
+    paragraph(profile.name, { bold: true });
   } else {
     paragraph('No profile is available for this tile.', {
       italic: true,
       color: MUTED,
     });
+  }
+  paragraph(profile.confidence);
+  if (profile.nextClosest) {
+    paragraph(profile.nextClosest, { size: 9, color: MUTED });
+  }
+  if (profile.description) {
+    y += LINE * 0.3;
+    paragraph(profile.description);
   }
 
   // --- Indicators, as in the statistical detail panel ---

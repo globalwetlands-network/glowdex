@@ -270,6 +270,19 @@ describe('buildBundleCellSummary (GLO-249)', () => {
     expect(profile?.name).not.toMatch(/Profile \d/);
   });
 
+  it('keeps confidence and next closest when the profile is not in profiles.csv', () => {
+    const { profile } = buildBundleCellSummary(
+      input({ bundleCell: { ...bundleCell, profileId: 99 } }),
+    );
+
+    expect(profile).toEqual({
+      name: null,
+      description: null,
+      confidence: '60% — Moderate confidence',
+      nextClosest: 'Next closest: Beta Structured',
+    });
+  });
+
   it('names the dataset version in the source line', () => {
     expect(buildBundleCellSummary(input()).source).toBe(
       'MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). ' +

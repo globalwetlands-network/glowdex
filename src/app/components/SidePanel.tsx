@@ -142,10 +142,14 @@ export function SidePanel({
     ? { cell: bundleCell ?? null, indicators }
     : undefined;
   const contextSettings = useContextSettings(isBundle);
-  // Only for the selected tile: `bundleCell` can still be the previous one's
-  // while the new tile's statistics load.
+  // Only for the selected tile (`bundleCell` can still be the previous one's
+  // while the new tile's statistics load), and only once the bundle's own
+  // settings have loaded, so the summary never falls back to defaults.
   const summaryBundle: SummaryBundleContext | undefined =
-    isBundle && bundleCell && bundleCell.cellId === selectedCell?.id
+    isBundle &&
+    bundleCell &&
+    bundleCell.cellId === selectedCell?.id &&
+    contextSettings.tokens !== null
       ? {
           cell: bundleCell,
           indicators,
