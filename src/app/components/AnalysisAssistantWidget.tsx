@@ -1,7 +1,10 @@
 import { useEffect, type ReactNode } from 'react';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { fetchInsight, insightSubject } from '@/api';
-import { ChatInterface } from '@/features/widgets/components/ChatInterface';
+import {
+  ChatInterface,
+  type ChatBundleContext,
+} from '@/features/widgets/components/ChatInterface';
 import { AssistantFrame } from '@/features/widgets/components/AssistantHeader';
 import { assistantSubtitle } from '@/features/widgets/utils/assistantSubtitle';
 import type {
@@ -55,6 +58,8 @@ interface AnalysisAssistantWidgetProps {
   showSuggestions?: boolean;
   /** Phrases to highlight in the assistant's messages. */
   highlights?: string[];
+  /** Set for a dataset with a context bundle (GLO-241); absent for legacy. */
+  bundle?: ChatBundleContext;
 }
 
 export function AnalysisAssistantWidget({
@@ -70,13 +75,19 @@ export function AnalysisAssistantWidget({
   readOnlyHint,
   showSuggestions,
   highlights,
+  bundle,
 }: AnalysisAssistantWidgetProps) {
   const isLocal = mode === 'local';
   const cellId = isLocal ? null : (selectedCellId ?? null);
   const siteId = isLocal ? (selectedSiteId ?? null) : null;
   const isStatic = staticInsight !== undefined;
   const subject = insightSubject(mode, cellId, localSiteContext);
-  const subtitle = assistantSubtitle(mode, cellId, localSiteContext);
+  const subtitle = assistantSubtitle(
+    mode,
+    cellId,
+    localSiteContext,
+    bundle !== undefined,
+  );
 
   const { captureInsightLoaded, captureErrorOccurred } = useAIAnalytics({
     mode,
@@ -201,6 +212,7 @@ export function AnalysisAssistantWidget({
       readOnlyHint={readOnlyHint}
       showSuggestions={showSuggestions}
       highlights={highlights}
+      bundle={bundle}
     />
   );
 }

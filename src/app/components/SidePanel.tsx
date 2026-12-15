@@ -5,7 +5,10 @@ import { CrabIcon } from '@/components/icons/CrabIcon';
 import { getCellProfileId, type ProfileScheme } from '@/data/scheme';
 import type { FilterState } from '@/features/widgets/types/filter.types';
 import type { EnrichedGridCell } from '../types/app.types';
-import type { DistributionsByDimension } from '@/features/widgets/types/indicator.types';
+import type {
+  DistributionsByDimension,
+  Indicator,
+} from '@/features/widgets/types/indicator.types';
 import type { ObservationPoint, SpeciesConfigResponse } from '@/api/species';
 import type { PartnerResponse } from '@/api/partners';
 import type { LocalSite } from '@/data/types/local-wetlands.types';
@@ -43,6 +46,8 @@ interface SidePanelProps {
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
   /** Bundle datasets only: the cell's profile and confidence (GLO-240). */
   bundleCell?: BundleCellContext | null;
+  /** The dataset's indicators; for a bundle, `indicators.csv` (GLO-241). */
+  indicators?: Indicator[];
   isLoading: boolean;
   visibleCellCount: number;
   onSpeciesLayerToggle: (
@@ -93,6 +98,7 @@ export function SidePanel({
   distributions,
   statisticalSummaries,
   bundleCell,
+  indicators = [],
   isLoading,
   visibleCellCount,
   onSpeciesLayerToggle,
@@ -122,6 +128,12 @@ export function SidePanel({
   dataSkewed,
 }: SidePanelProps) {
   const isLocal = mode === 'local';
+  // Old and new model never mix (GLO-241): a dataset with a context bundle
+  // gets the bundle's chat footer and statistical detail, nothing legacy.
+  const isBundle = profileScheme?.source === 'bundle';
+  const chatBundle = isBundle
+    ? { cell: bundleCell ?? null, indicators }
+    : undefined;
   const { containerRef: analysisPanelRef, localDataRef } = useAnalysisScroll(
     scrollToTopSignal,
     scrollToLocalDataSignal,
@@ -241,14 +253,19 @@ export function SidePanel({
                       >
                         Clear selection
                       </button>
-                      <DownloadSummaryButton
-                        selectedCell={selectedCell}
-                        scheme={profileScheme}
-                        scale={activeScale}
-                        statisticalSummaries={statisticalSummaries}
-                        species={speciesConfig}
-                        partners={partners}
-                      />
+                      {/* Hidden for a bundle dataset: the summary is built from
+                          legacy statistics, so its indicator section would be
+                          empty (GLO-241). */}
+                      {!isBundle && (
+                        <DownloadSummaryButton
+                          selectedCell={selectedCell}
+                          scheme={profileScheme}
+                          scale={activeScale}
+                          statisticalSummaries={statisticalSummaries}
+                          species={speciesConfig}
+                          partners={partners}
+                        />
+                      )}
                     </div>
                     <SelectionPanel
                       selectedCell={selectedCell}
@@ -322,6 +339,7 @@ export function SidePanel({
                       }
                       hasMangrove={selectedCell?.mangroves ?? false}
                       dataSkewed={dataSkewed}
+                      bundle={chatBundle}
                     />
                   </CollapsibleSection>
                 </div>

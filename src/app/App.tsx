@@ -636,6 +636,7 @@ function AppShell() {
         distributions={distributions}
         statisticalSummaries={legacyStats?.summaries}
         bundleCell={bundleCell}
+        indicators={indicators}
         isLoading={isLoading}
         visibleCellCount={filteredGridCells.filter((c) => c.mangroves).length}
         onSpeciesLayerToggle={handleSpeciesLayerToggle}
@@ -678,6 +679,7 @@ function AppShell() {
       distributions,
       legacyStats,
       bundleCell,
+      indicators,
       isLoading,
       filteredGridCells,
       handleSpeciesLayerToggle,

@@ -12,10 +12,14 @@ import { CrabIcon } from '@/components/icons/CrabIcon';
 import ReactMarkdown from 'react-markdown';
 
 import type {
+  BundleCellContext,
   InsightMode,
   InsightResponse,
+  InsightSource,
   LocalSiteContext,
 } from '@/api/types';
+import type { Indicator } from '@/features/widgets/types/indicator.types';
+import { useContextTokens } from '@/data/hooks/useContextTokens';
 import { useAIAnalytics } from '@/features/analytics';
 
 const AI_SUGGESTIONS_ENABLED =
@@ -40,6 +44,7 @@ import { useChatMessages } from '@/features/widgets/hooks/useChatMessages';
 import { useAskMutation } from '@/features/widgets/hooks/useAskMutation';
 import { useAutoScroll } from '@/features/widgets/hooks/useAutoScroll';
 import { StatisticalDetailToggle } from './StatisticalDetailToggle';
+import { BundleStatisticalDetail } from './BundleStatisticalDetail';
 import { AssistantHeader } from './AssistantHeader';
 import { assistantSubtitle } from '../utils/assistantSubtitle';
 
@@ -65,6 +70,23 @@ function highlightPhrases(children: ReactNode, phrases: string[]): ReactNode {
   );
 }
 
+/**
+ * Present only for a dataset with a context bundle (GLO-241): the chat then
+ * uses bundle data and wording only, never the legacy fallbacks.
+ */
+export interface ChatBundleContext {
+  /** The selected tile from `GET /statistics/:id`; null until it loads. */
+  cell: BundleCellContext | null;
+  /** `indicators.csv` rows with `show_in_app` true. */
+  indicators: Indicator[];
+}
+
+/** DOI link, else URL, else none, for a bundle source. */
+function sourceHref(source: InsightSource): string | null {
+  if (source.doi) return `https://doi.org/${source.doi}`;
+  return source.url ?? null;
+}
+
 interface ChatInterfaceProps {
   /** Workflow mode (GLO-207). Defaults to global. */
   mode?: InsightMode;
@@ -85,6 +107,8 @@ interface ChatInterfaceProps {
   showSuggestions?: boolean;
   /** Phrases to highlight in assistant messages (e.g. a showcase's key finding). */
   highlights?: string[];
+  /** Set for a dataset with a context bundle; absent for the legacy dataset. */
+  bundle?: ChatBundleContext;
 }
 
 export function ChatInterface({
@@ -98,8 +122,11 @@ export function ChatInterface({
   readOnlyHint,
   showSuggestions = AI_SUGGESTIONS_ENABLED,
   highlights,
+  bundle,
 }: ChatInterfaceProps) {
   const isLocal = mode === 'local';
+  const isBundle = bundle !== undefined;
+  const contextTokens = useContextTokens(isBundle && !isLocal);
   // The conversation subject: the cell in global mode, the site in local
   // mode. Null when the current mode has nothing selected.
   const subjectKey = isLocal
@@ -209,7 +236,9 @@ export function ChatInterface({
         <p className="text-xs mt-2 opacity-80 max-w-[200px]">
           {isLocal
             ? 'Select a monitoring location to view contextual analysis.'
-            : 'Click a grid cell to view contextual analysis.'}
+            : isBundle
+              ? 'Click a tile to view contextual analysis.'
+              : 'Click a grid cell to view contextual analysis.'}
         </p>
       </div>
     );
@@ -223,7 +252,12 @@ export function ChatInterface({
       }`}
     >
       <AssistantHeader
-        subtitle={assistantSubtitle(mode, selectedCellId, localSiteContext)}
+        subtitle={assistantSubtitle(
+          mode,
+          selectedCellId,
+          localSiteContext,
+          isBundle,
+        )}
       />
 
       {/* Messages */}
@@ -239,7 +273,9 @@ export function ChatInterface({
             <p>
               {isLocal
                 ? 'Failed to load context for this monitoring location. Data may be missing.'
-                : 'Failed to load context for this grid cell. Data may be missing.'}
+                : isBundle
+                  ? 'Failed to load context for this tile. Data may be missing.'
+                  : 'Failed to load context for this grid cell. Data may be missing.'}
             </p>
           </div>
         )}
@@ -311,6 +347,19 @@ export function ChatInterface({
             {idx === 0 &&
               msg.role === 'assistant' &&
               !isLocal &&
+              bundle?.cell && (
+                <BundleStatisticalDetail
+                  cell={bundle.cell}
+                  indicators={bundle.indicators}
+                  tokens={contextTokens}
+                  selectedCellId={selectedCellId}
+                />
+              )}
+
+            {idx === 0 &&
+              msg.role === 'assistant' &&
+              !isLocal &&
+              !isBundle &&
               initialInsight?.statistics && (
                 <StatisticalDetailToggle
                   statistics={initialInsight.statistics}
@@ -318,66 +367,115 @@ export function ChatInterface({
                 />
               )}
 
-            {idx === 0 && msg.role === 'assistant' && initialInsight && (
-              <div className="mt-1.5 px-1 border-t border-gray-100 pt-1.5">
-                <div className="flex items-center gap-1 text-[10px] text-gray-400 mb-1">
-                  <BookOpen className="w-3 h-3" />
-                  Sources
+            {idx === 0 &&
+              msg.role === 'assistant' &&
+              initialInsight &&
+              isBundle &&
+              !isLocal &&
+              !!initialInsight.sources?.length && (
+                // Bundle: only what the API returned, no fallback (GLO-241).
+                <div
+                  className="mt-1.5 px-1 border-t border-gray-100 pt-1.5"
+                  data-testid="bundle-sources"
+                >
+                  <div className="flex items-center gap-1 text-[10px] text-gray-400 mb-1">
+                    <BookOpen className="w-3 h-3" />
+                    Sources
+                  </div>
+                  <ul className="text-[10px] text-gray-400 leading-relaxed space-y-0.5">
+                    {initialInsight.sources.map((source, i) => {
+                      const href = sourceHref(source);
+                      return (
+                        <li key={source.key ?? `${source.citation}-${i}`}>
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline hover:text-gray-600 transition-colors"
+                              onClick={(e) => {
+                                if (readOnly) return;
+                                captureOutboundLinkClicked(
+                                  e.currentTarget.href,
+                                  source.doi ? 'doi_citation' : 'source_url',
+                                );
+                              }}
+                            >
+                              {source.citation}
+                            </a>
+                          ) : (
+                            <span>{source.citation}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-                <div className="text-[10px] text-gray-400 leading-relaxed">
-                  {(() => {
-                    const source = initialInsight.sources?.[0];
-                    // Local answers rest only on the site's field data, so
-                    // the fallback names the partner monitoring — never the
-                    // global Sievers 2021 paper.
-                    if (isLocal && !source) {
-                      return localSiteContext ? (
-                        <span>
-                          {`Source: ${localSiteContext.partner} field monitoring (${localSiteContext.year})`}
+              )}
+
+            {idx === 0 &&
+              msg.role === 'assistant' &&
+              initialInsight &&
+              !(isBundle && !isLocal) && (
+                <div className="mt-1.5 px-1 border-t border-gray-100 pt-1.5">
+                  <div className="flex items-center gap-1 text-[10px] text-gray-400 mb-1">
+                    <BookOpen className="w-3 h-3" />
+                    Sources
+                  </div>
+                  <div className="text-[10px] text-gray-400 leading-relaxed">
+                    {(() => {
+                      const source = initialInsight.sources?.[0];
+                      // Local answers rest only on the site's field data, so
+                      // the fallback names the partner monitoring — never the
+                      // global Sievers 2021 paper.
+                      if (isLocal && !source) {
+                        return localSiteContext ? (
+                          <span>
+                            {`Source: ${localSiteContext.partner} field monitoring (${localSiteContext.year})`}
+                          </span>
+                        ) : null;
+                      }
+                      const label = source?.citation ?? SIEVERS_2021_LABEL;
+                      // A local source without a DOI has nothing to link to;
+                      // falling back to the Sievers DOI would credit the
+                      // global paper for a local answer.
+                      if (isLocal && !source?.doi) {
+                        return <span>{label}</span>;
+                      }
+                      const href = source?.doi
+                        ? `https://doi.org/${source.doi}`
+                        : SIEVERS_2021_DOI;
+                      return (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline hover:text-gray-600 transition-colors"
+                          onClick={(e) => {
+                            // A read-only showcase isn't real assistant usage.
+                            if (readOnly) return;
+                            captureOutboundLinkClicked(
+                              e.currentTarget.href,
+                              'doi_citation',
+                            );
+                          }}
+                        >
+                          {label}
+                        </a>
+                      );
+                    })()}
+                    {initialInsight.sources &&
+                      initialInsight.sources.length > 0 && (
+                        <span className="ml-1 text-gray-300">
+                          ·{' '}
+                          {initialInsight.sources
+                            .map((s) => s.section)
+                            .join(' · ')}
                         </span>
-                      ) : null;
-                    }
-                    const label = source?.citation ?? SIEVERS_2021_LABEL;
-                    // A local source without a DOI has nothing to link to;
-                    // falling back to the Sievers DOI would credit the
-                    // global paper for a local answer.
-                    if (isLocal && !source?.doi) {
-                      return <span>{label}</span>;
-                    }
-                    const href = source?.doi
-                      ? `https://doi.org/${source.doi}`
-                      : SIEVERS_2021_DOI;
-                    return (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline hover:text-gray-600 transition-colors"
-                        onClick={(e) => {
-                          // A read-only showcase isn't real assistant usage.
-                          if (readOnly) return;
-                          captureOutboundLinkClicked(
-                            e.currentTarget.href,
-                            'doi_citation',
-                          );
-                        }}
-                      >
-                        {label}
-                      </a>
-                    );
-                  })()}
-                  {initialInsight.sources &&
-                    initialInsight.sources.length > 0 && (
-                      <span className="ml-1 text-gray-300">
-                        ·{' '}
-                        {initialInsight.sources
-                          .map((s) => s.section)
-                          .join(' · ')}
-                      </span>
-                    )}
+                      )}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         ))}
 

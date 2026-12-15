@@ -2,15 +2,25 @@ import { render, screen, cleanup, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { LEGACY_SCHEME } from '@/data/scheme/__fixtures__/legacyFixture';
+import { K7_SCHEME } from '@/data/scheme/__fixtures__/k7Fixture';
 import { SidePanel } from './SidePanel';
 import type { EnrichedGridCell } from '../types/app.types';
-import type { LocalSiteContext } from '@/api/types';
+import type { BundleCellContext, LocalSiteContext } from '@/api/types';
 
 // Gating is what's under test here, so heavy children are stubbed to
 // markers. BiodiversityPanel stays real so its switches can be checked.
 vi.mock('./AnalysisAssistantWidget', () => ({
-  AnalysisAssistantWidget: ({ mode }: { mode: string }) => (
-    <div data-testid={`assistant-${mode}`} />
+  AnalysisAssistantWidget: ({
+    mode,
+    bundle,
+  }: {
+    mode: string;
+    bundle?: { cell: { cellId: number } | null; indicators: unknown[] };
+  }) => (
+    <div
+      data-testid={`assistant-${mode}`}
+      data-bundle={bundle ? `cell-${bundle.cell?.cellId ?? 'none'}` : 'legacy'}
+    />
   ),
 }));
 vi.mock('./GlobalWetlandsAnalysisWidget', () => ({
@@ -26,7 +36,7 @@ vi.mock('@/features/widgets/components/SelectionPanel', () => ({
   SelectionPanel: () => <div data-testid="selection-panel" />,
 }));
 vi.mock('@/features/widgets/components/DownloadSummaryButton', () => ({
-  DownloadSummaryButton: () => null,
+  DownloadSummaryButton: () => <div data-testid="download-summary" />,
 }));
 vi.mock('@/components/widgets/SpeciesSpotlight', () => ({
   SpeciesSpotlightWidget: () => <div data-testid="species-spotlight" />,
@@ -187,5 +197,39 @@ describe('SidePanel mode gating (GLO-207)', () => {
       const footer = screen.getByText(/Mangrove Tiles/);
       expect(within(footer).getByText(/2,845/)).toBeTruthy();
     });
+  });
+});
+
+describe('SidePanel with a context bundle (GLO-241)', () => {
+  afterEach(() => cleanup());
+
+  const bundleCell = {
+    cellId: 18684,
+    indicators: [],
+  } as unknown as BundleCellContext;
+
+  it('legacy: keeps the download button and gives the assistant no bundle', () => {
+    renderPanel({ selectedCell: cell });
+
+    expect(screen.getByTestId('download-summary')).toBeInTheDocument();
+    expect(screen.getByTestId('assistant-global')).toHaveAttribute(
+      'data-bundle',
+      'legacy',
+    );
+  });
+
+  it('bundle: hides the download button and passes the tile to the assistant', () => {
+    renderPanel({
+      selectedCell: cell,
+      profileScheme: K7_SCHEME,
+      activeScale: 7,
+      bundleCell,
+    });
+
+    expect(screen.queryByTestId('download-summary')).not.toBeInTheDocument();
+    expect(screen.getByTestId('assistant-global')).toHaveAttribute(
+      'data-bundle',
+      'cell-18684',
+    );
   });
 });

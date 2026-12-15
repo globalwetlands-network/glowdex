@@ -1,14 +1,10 @@
 import type { CellSummary } from './buildCellSummary';
 import { ordinalSuffix } from './indicatorStats';
+import { formatNumber } from '@/utils/formatters';
 
 const BRAND_GREEN: [number, number, number] = [10, 92, 71]; // glowdex-green
 const MARGIN = 48;
 const LINE = 14;
-
-function formatNumber(value: number): string {
-  // Compact but precise: up to 4 dp, trailing zeros trimmed.
-  return Number(value.toFixed(4)).toString();
-}
 
 /**
  * Maps characters jsPDF's standard fonts (WinAnsi encoding) can't render
