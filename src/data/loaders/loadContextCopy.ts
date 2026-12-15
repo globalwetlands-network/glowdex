@@ -74,47 +74,72 @@ async function loadContextFile(file: ContextCopyFile): Promise<string> {
   return response.text();
 }
 
-/** The `ai-context/manifest.json` fields that fill `{token}`s in copy files. */
+/** The `ai-context/manifest.json` fields the frontend reads. */
 interface ContextManifest {
   profile_term?: unknown;
+  min_group_size?: unknown;
 }
 
-let tokensPromise: Promise<Record<string, string>> | null = null;
+let manifestPromise: Promise<ContextManifest | null> | null = null;
 
 /**
- * Values for `{token}`s in copy files, from the context bundle's own
- * `manifest.json` (not the store manifest), e.g. `profile_term`. Fetched at
- * most once; a failure clears the cache so the next call retries, as
+ * The context bundle's own `manifest.json` (not the store manifest). Fetched
+ * at most once; a failure clears the cache so the next call retries, as
  * `datasetClient.resolveManifest` does.
  *
  * @throws If the file can't be loaded or isn't JSON
  */
-export function loadContextTokens(): Promise<Record<string, string>> {
-  if (!tokensPromise) {
-    tokensPromise = fetchContextTokens().catch((error: unknown) => {
-      tokensPromise = null;
+function loadContextManifest(): Promise<ContextManifest | null> {
+  if (!manifestPromise) {
+    manifestPromise = fetchContextManifest().catch((error: unknown) => {
+      manifestPromise = null;
       throw error;
     });
   }
-  return tokensPromise;
+  return manifestPromise;
 }
 
-/** Clears the cached tokens so the next load re-fetches (tests). */
+/**
+ * Values for `{token}`s in copy files, from the context bundle's own
+ * `manifest.json`, e.g. `profile_term`.
+ *
+ * @throws If the file can't be loaded or isn't JSON
+ */
+export async function loadContextTokens(): Promise<Record<string, string>> {
+  const manifest = await loadContextManifest();
+  const tokens: Record<string, string> = {};
+  if (typeof manifest?.profile_term === 'string') {
+    tokens.profile_term = manifest.profile_term;
+  }
+  return tokens;
+}
+
+/**
+ * The manifest's `min_group_size`: the fewest tiles an indicator must be
+ * ranked among before its percentile is stated (GLO-236). Null when the
+ * manifest doesn't set a valid one.
+ *
+ * @throws If the file can't be loaded or isn't JSON
+ */
+export async function loadContextMinGroupSize(): Promise<number | null> {
+  const manifest = await loadContextManifest();
+  const value = manifest?.min_group_size;
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1
+    ? value
+    : null;
+}
+
+/** Clears the cached context manifest so the next load re-fetches (tests). */
 export function resetContextTokens(): void {
-  tokensPromise = null;
+  manifestPromise = null;
 }
 
-async function fetchContextTokens(): Promise<Record<string, string>> {
+async function fetchContextManifest(): Promise<ContextManifest | null> {
   const response = await datasetClient.fetchContext('manifest.json');
   if (!response.ok) {
     throw new Error(
       `Failed to load the context manifest: ${response.statusText}`,
     );
   }
-  const manifest = (await response.json()) as ContextManifest | null;
-  const tokens: Record<string, string> = {};
-  if (typeof manifest?.profile_term === 'string') {
-    tokens.profile_term = manifest.profile_term;
-  }
-  return tokens;
+  return (await response.json()) as ContextManifest | null;
 }

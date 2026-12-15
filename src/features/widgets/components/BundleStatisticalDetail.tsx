@@ -18,16 +18,19 @@ function IndicatorRow({
   row,
   profileTerm,
   tokens,
+  minGroupSize,
 }: {
   row: BundleRow;
   profileTerm: string | null;
   tokens: Record<string, string> | null;
+  minGroupSize: number;
 }) {
   const { meta, cell } = row;
   const { value, reading, percentile } = describeIndicator(
     cell,
     profileTerm,
     tokens,
+    minGroupSize,
   );
 
   return (
@@ -65,7 +68,7 @@ function IndicatorRow({
       {reading !== null && (
         <p className="px-3 pb-1 text-[11px] text-gray-500">{reading}</p>
       )}
-      {cell.percentile !== null && (
+      {percentile !== null && cell.percentile !== null && (
         <div className="mx-3 mb-2.5 h-[3px] bg-gray-100 rounded-full">
           <div
             className="h-[3px] rounded-sm min-w-1.5 bg-glowdex-teal"
@@ -83,6 +86,8 @@ interface BundleStatisticalDetailProps {
   indicators: Indicator[];
   /** `{token}` values from the bundle's `manifest.json`; null until loaded. */
   tokens: Record<string, string> | null;
+  /** Fewest tiles to rank among before a percentile is shown. */
+  minGroupSize: number;
   selectedCellId?: number | null;
 }
 
@@ -96,6 +101,7 @@ export function BundleStatisticalDetail({
   cell,
   indicators,
   tokens,
+  minGroupSize,
   selectedCellId,
 }: BundleStatisticalDetailProps) {
   const posthog = usePostHog();
@@ -168,6 +174,7 @@ export function BundleStatisticalDetail({
                   row={row}
                   profileTerm={profileTerm}
                   tokens={tokens}
+                  minGroupSize={minGroupSize}
                 />
               ))}
             </section>

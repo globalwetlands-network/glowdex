@@ -1,4 +1,5 @@
 import type { BundleCellIndicator } from '@/api/types';
+import { DEFAULT_MIN_GROUP_SIZE } from '@/data/hooks/useContextSettings';
 import { formatNumber, formatPercentile } from '@/utils/formatters';
 
 /**
@@ -47,14 +48,17 @@ export function bandWording(
 }
 
 /**
- * What a row says about the tile's value (bundle mode, GLO-241). A
- * gap-filled value is never shown; an unranked one (tied too widely to
- * rank, GLO-246) has no band or percentile.
+ * What a row says about the tile's value (bundle mode, GLO-241), in the
+ * same order of cases as the API's interpreted block
+ * (`build-interpreted-context.bundle.ts`). A gap-filled value is never shown;
+ * one ranked among fewer than `minGroupSize` tiles, or tied too widely to
+ * rank (GLO-246), has no band or percentile.
  */
 export function describeIndicator(
   indicator: BundleCellIndicator,
   profileTerm: string | null,
   tokens: Record<string, string> | null,
+  minGroupSize: number = DEFAULT_MIN_GROUP_SIZE,
 ): { value: string | null; reading: string | null; percentile: string | null } {
   if (indicator.status === 'estimated') {
     return { value: null, reading: 'Estimated (gap-filled)', percentile: null };
@@ -63,12 +67,19 @@ export function describeIndicator(
     return { value: null, reading: 'Not available', percentile: null };
   }
   const value = formatNumber(indicator.value);
+  const within = profileTerm ? ` in this ${profileTerm}` : '';
+  if ((indicator.profileStats?.n ?? 0) < minGroupSize) {
+    return {
+      value,
+      reading: `Too few tiles${within} to compare.`,
+      percentile: null,
+    };
+  }
   if (indicator.percentile === null) {
     if (indicator.tieShare === null) {
       return { value, reading: 'Not ranked.', percentile: null };
     }
     const share = Math.round(indicator.tieShare * 100);
-    const within = profileTerm ? ` in this ${profileTerm}` : '';
     return {
       value,
       reading: `Not ranked: ${share}% of measured tiles${within} share this value.`,

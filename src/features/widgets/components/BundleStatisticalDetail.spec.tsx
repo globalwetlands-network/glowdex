@@ -51,7 +51,15 @@ function ind(
       wording: 'near median for this {profile_term}',
     },
     tieShare: 0.1,
-    profileStats: null,
+    profileStats: {
+      min: 0,
+      q1: 1,
+      median: 2,
+      q3: 3,
+      max: 4,
+      n: 50,
+      sampledDistribution: [],
+    },
     ...overrides,
   };
 }
@@ -96,6 +104,7 @@ function renderOpen(
       cell={cell}
       indicators={indicators}
       tokens={TOKENS}
+      minGroupSize={20}
       selectedCellId={102}
       {...props}
     />,
@@ -194,12 +203,26 @@ describe('BundleStatisticalDetail (GLO-241)', () => {
     expect(screen.getByText('22nd percentile')).toBeInTheDocument();
   });
 
+  it('gives only the value when the profile has too few tiles, with no bar', () => {
+    renderOpen({ minGroupSize: 60 });
+
+    const row = screen.getByTestId('bundle-stat-mang_fish_dens');
+    expect(
+      within(row).getByText(
+        'Too few tiles in this condition profile to compare.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(row).queryByText(/percentile/)).not.toBeInTheDocument();
+    expect(row.querySelector('.bg-glowdex-teal')).toBeNull();
+  });
+
   it('renders nothing when no listed indicator is in the cell', () => {
     render(
       <BundleStatisticalDetail
         cell={{ ...cell, indicators: [] }}
         indicators={indicators}
         tokens={TOKENS}
+        minGroupSize={20}
       />,
     );
 

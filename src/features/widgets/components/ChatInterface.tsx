@@ -19,7 +19,7 @@ import type {
   LocalSiteContext,
 } from '@/api/types';
 import type { Indicator } from '@/features/widgets/types/indicator.types';
-import { useContextTokens } from '@/data/hooks/useContextTokens';
+import { useContextSettings } from '@/data/hooks/useContextSettings';
 import { useAIAnalytics } from '@/features/analytics';
 
 const AI_SUGGESTIONS_ENABLED =
@@ -81,10 +81,33 @@ export interface ChatBundleContext {
   indicators: Indicator[];
 }
 
-/** DOI link, else URL, else none, for a bundle source. */
+/**
+ * DOI link, else URL, else none, for a bundle source. A `doi` may already be
+ * a full URL (the API sends `https://doi.org/…`), so only a bare DOI gets the
+ * resolver prefix.
+ */
 function sourceHref(source: InsightSource): string | null {
-  if (source.doi) return `https://doi.org/${source.doi}`;
+  if (source.doi) {
+    return /^https?:\/\//i.test(source.doi)
+      ? source.doi
+      : `https://doi.org/${source.doi}`;
+  }
   return source.url ?? null;
+}
+
+/**
+ * One entry per source: the API can return the same citation once per
+ * retrieved section, so repeats (by `key`, else citation) are dropped,
+ * keeping the first.
+ */
+function uniqueSources(sources: InsightSource[]): InsightSource[] {
+  const seen = new Set<string>();
+  return sources.filter((source) => {
+    const id = source.key ?? source.citation;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
 }
 
 interface ChatInterfaceProps {
@@ -126,7 +149,7 @@ export function ChatInterface({
 }: ChatInterfaceProps) {
   const isLocal = mode === 'local';
   const isBundle = bundle !== undefined;
-  const contextTokens = useContextTokens(isBundle && !isLocal);
+  const contextSettings = useContextSettings(isBundle && !isLocal);
   // The conversation subject: the cell in global mode, the site in local
   // mode. Null when the current mode has nothing selected.
   const subjectKey = isLocal
@@ -351,7 +374,8 @@ export function ChatInterface({
                 <BundleStatisticalDetail
                   cell={bundle.cell}
                   indicators={bundle.indicators}
-                  tokens={contextTokens}
+                  tokens={contextSettings.tokens}
+                  minGroupSize={contextSettings.minGroupSize}
                   selectedCellId={selectedCellId}
                 />
               )}
@@ -383,7 +407,7 @@ export function ChatInterface({
                     Sources
                   </div>
                   <ul className="text-[10px] text-gray-400 leading-relaxed space-y-0.5">
-                    {initialInsight.sources.map((source, i) => {
+                    {uniqueSources(initialInsight.sources).map((source, i) => {
                       const href = sourceHref(source);
                       return (
                         <li key={source.key ?? `${source.citation}-${i}`}>

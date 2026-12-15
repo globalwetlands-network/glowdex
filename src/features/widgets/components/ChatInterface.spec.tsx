@@ -14,6 +14,7 @@ vi.mock('@/data/loaders/loadContextCopy', () => ({
   loadContextTokens: vi.fn(() =>
     Promise.resolve({ profile_term: 'condition profile' }),
   ),
+  loadContextMinGroupSize: vi.fn(() => Promise.resolve(null)),
 }));
 
 const insight: InsightResponse = {
@@ -346,7 +347,15 @@ describe('ChatInterface with a context bundle (GLO-241)', () => {
         percentile: 22,
         band: null,
         tieShare: 0.1,
-        profileStats: null,
+        profileStats: {
+          min: 0,
+          q1: 1,
+          median: 2,
+          q3: 3,
+          max: 4,
+          n: 50,
+          sampledDistribution: [],
+        },
       },
     ],
   };
@@ -409,6 +418,38 @@ describe('ChatInterface with a context bundle (GLO-241)', () => {
     ).toHaveAttribute('href', 'https://example.org/fish');
     expect(screen.getByText('Field notes').closest('a')).toBeNull();
     expect(footer).not.toHaveTextContent(/Sievers/);
+  });
+
+  it('lists a repeated citation once and keeps a full-URL DOI intact', () => {
+    // As the API returns retrieved literature: one entry per section, with
+    // `doi` already a full URL.
+    renderChat({
+      bundle,
+      initialInsight: makeInsight({
+        gridCellId: 21812,
+        sources: [
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Results',
+            doi: 'https://doi.org/10.1016/j.ecolind.2021.108141',
+          },
+          {
+            citation: 'Sievers et al. (2021)',
+            section: 'Methods',
+            doi: 'https://doi.org/10.1016/j.ecolind.2021.108141',
+          },
+        ],
+      }),
+    });
+
+    const links = screen.getAllByRole('link', {
+      name: 'Sievers et al. (2021)',
+    });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://doi.org/10.1016/j.ecolind.2021.108141',
+    );
   });
 
   it('says "tile", not "cell", in its own text', () => {

@@ -18,7 +18,15 @@ function indicator(
     percentile: 50,
     band: null,
     tieShare: 0.05,
-    profileStats: null,
+    profileStats: {
+      min: 0,
+      q1: 1,
+      median: 2,
+      q3: 3,
+      max: 4,
+      n: 50,
+      sampledDistribution: [],
+    },
     ...overrides,
   };
 }
@@ -140,6 +148,22 @@ describe('describeIndicator', () => {
       reading: 'Estimated (gap-filled)',
       percentile: null,
     });
+  });
+
+  it('too few tiles in the profile: value only, as the assistant says it', () => {
+    const small = indicator({
+      percentile: 92,
+      profileStats: { ...indicator().profileStats!, n: 6 },
+    });
+    expect(describeIndicator(small, 'condition profile', TOKENS)).toEqual({
+      value: '12',
+      reading: 'Too few tiles in this condition profile to compare.',
+      percentile: null,
+    });
+    // The manifest's min_group_size overrides the default of 20.
+    expect(
+      describeIndicator(small, 'condition profile', TOKENS, 5).percentile,
+    ).toBe('92nd');
   });
 
   it('missing: not available', () => {
