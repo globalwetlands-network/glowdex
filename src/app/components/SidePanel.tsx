@@ -16,7 +16,11 @@ import type { BundleCellContext, LocalSiteContext } from '@/api/types';
 
 import { FilterControls } from '@/features/widgets/components/FilterControls';
 import { SelectionPanel } from '@/features/widgets/components/SelectionPanel';
-import { DownloadSummaryButton } from '@/features/widgets/components/DownloadSummaryButton';
+import {
+  DownloadSummaryButton,
+  type SummaryBundleContext,
+} from '@/features/widgets/components/DownloadSummaryButton';
+import { useContextSettings } from '@/data/hooks/useContextSettings';
 import { CollapsibleSection } from './CollapsibleSection';
 import { AnalysisAssistantWidget } from './AnalysisAssistantWidget';
 import { GlobalWetlandsAnalysisWidget } from './GlobalWetlandsAnalysisWidget';
@@ -48,6 +52,8 @@ interface SidePanelProps {
   bundleCell?: BundleCellContext | null;
   /** The dataset's indicators; for a bundle, `indicators.csv` (GLO-241). */
   indicators?: Indicator[];
+  /** The served dataset version, for the summary download (GLO-249). */
+  datasetVersion?: string | null;
   isLoading: boolean;
   visibleCellCount: number;
   onSpeciesLayerToggle: (
@@ -99,6 +105,7 @@ export function SidePanel({
   statisticalSummaries,
   bundleCell,
   indicators = [],
+  datasetVersion = null,
   isLoading,
   visibleCellCount,
   onSpeciesLayerToggle,
@@ -134,6 +141,23 @@ export function SidePanel({
   const chatBundle = isBundle
     ? { cell: bundleCell ?? null, indicators }
     : undefined;
+  const contextSettings = useContextSettings(isBundle);
+  // Only for the selected tile (`bundleCell` can still be the previous one's
+  // while the new tile's statistics load), and only once the bundle's own
+  // settings have loaded, so the summary never falls back to defaults.
+  const summaryBundle: SummaryBundleContext | undefined =
+    isBundle &&
+    bundleCell &&
+    bundleCell.cellId === selectedCell?.id &&
+    contextSettings.tokens !== null
+      ? {
+          cell: bundleCell,
+          indicators,
+          tokens: contextSettings.tokens,
+          minGroupSize: contextSettings.minGroupSize,
+          datasetVersion,
+        }
+      : undefined;
   const { containerRef: analysisPanelRef, localDataRef } = useAnalysisScroll(
     scrollToTopSignal,
     scrollToLocalDataSignal,
@@ -253,10 +277,9 @@ export function SidePanel({
                       >
                         Clear selection
                       </button>
-                      {/* Hidden for a bundle dataset: the summary is built from
-                          legacy statistics, so its indicator section would be
-                          empty (GLO-241). */}
-                      {!isBundle && (
+                      {/* A bundle summary needs this tile's statistics, so the
+                          button waits for them (GLO-249). */}
+                      {(!isBundle || summaryBundle) && (
                         <DownloadSummaryButton
                           selectedCell={selectedCell}
                           scheme={profileScheme}
@@ -264,6 +287,7 @@ export function SidePanel({
                           statisticalSummaries={statisticalSummaries}
                           species={speciesConfig}
                           partners={partners}
+                          bundle={summaryBundle}
                         />
                       )}
                     </div>

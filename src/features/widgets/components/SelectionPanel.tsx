@@ -10,6 +10,7 @@ import {
 } from '@/data/scheme';
 import {
   CONFIDENCE_SETTINGS,
+  confidenceText,
   formatConfidence,
 } from '@/features/widgets/config/confidence.config';
 
@@ -234,7 +235,7 @@ function BundleProfileLine({
         <span
           className={`text-sm font-semibold ${CONFIDENCE_SETTINGS.textClass[confidence.band]}`}
         >
-          {`${confidence.pct}% — ${confidence.band} confidence`}
+          {confidenceText(confidence)}
         </span>
       )}
       {alternativeName && (

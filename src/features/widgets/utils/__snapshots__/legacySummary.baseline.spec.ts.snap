@@ -1,0 +1,635 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`legacy summary baseline (GLO-249) > no indicator statistics, no coordinates: PDF 1`] = `
+[
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "MBCAM Site Summary — Tile 4821",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Generated 2026-08-24",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Location",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Country: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Indonesia (IDN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Coordinates: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Not available",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Tile ID: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "4821",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "3 — High Climate Impacts",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Indicators",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "No indicator statistics are available for this tile.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Species recorded for the region",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Mangrove Horseshoe Crab: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Carcinoscorpius rotundicauda — Data Deficient (IUCN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Source",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  },
+  {
+    "filename": "MBCAM-summary-tile-4821-2026-08-24.pdf",
+    "kind": "save",
+  },
+]
+`;
+
+exports[`legacy summary baseline (GLO-249) > no indicator statistics, no coordinates: summary 1`] = `
+{
+  "caveat": "Indicator values and percentiles are relative to this location's typology (Typology 3), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  "citation": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  "generatedDate": "2026-08-24",
+  "hasMangrove": true,
+  "indicators": [],
+  "location": {
+    "coordinates": "Not available",
+    "country": "Indonesia",
+    "iso3": "IDN",
+    "latitude": null,
+    "longitude": null,
+    "tileId": 4821,
+  },
+  "species": [
+    {
+      "commonName": "Mangrove Horseshoe Crab",
+      "conservationStatus": "Data Deficient",
+      "scientificName": "Carcinoscorpius rotundicauda",
+    },
+  ],
+  "typology": {
+    "description": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+    "name": "High Climate Impacts",
+    "number": 3,
+    "scale": 5,
+    "sourceLabel": "Sievers et al. (2021)",
+    "term": "Typology",
+  },
+}
+`;
+
+exports[`legacy summary baseline (GLO-249) > no mangrove habitat: PDF 1`] = `
+[
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "MBCAM Site Summary — Tile 4821",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Generated 2026-08-24",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Location",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Country: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Indonesia (IDN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Coordinates: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "2° 8' 60.0" S 106° 25' 12.0" E",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Tile ID: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "4821",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "3 — High Climate Impacts",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Indicators",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "No mangrove habitat is recorded for this tile, so statistical indicator comparisons are not available.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Species recorded for the region",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "No species records are available for this region.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Source",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  },
+  {
+    "filename": "MBCAM-summary-tile-4821-2026-08-24.pdf",
+    "kind": "save",
+  },
+]
+`;
+
+exports[`legacy summary baseline (GLO-249) > no mangrove habitat: summary 1`] = `
+{
+  "caveat": "Indicator values and percentiles are relative to this location's typology (Typology 3), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  "citation": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  "generatedDate": "2026-08-24",
+  "hasMangrove": false,
+  "indicators": [],
+  "location": {
+    "coordinates": "2° 8′ 60.0″ S 106° 25′ 12.0″ E",
+    "country": "Indonesia",
+    "iso3": "IDN",
+    "latitude": -2.15,
+    "longitude": 106.42,
+    "tileId": 4821,
+  },
+  "species": [],
+  "typology": {
+    "description": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+    "name": "High Climate Impacts",
+    "number": 3,
+    "scale": 5,
+    "sourceLabel": "Sievers et al. (2021)",
+    "term": "Typology",
+  },
+}
+`;
+
+exports[`legacy summary baseline (GLO-249) > scale 5, named typology, indicators and species: PDF 1`] = `
+[
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "MBCAM Site Summary — Tile 4821",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Generated 2026-08-24",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Location",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Country: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Indonesia (IDN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Coordinates: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "2° 8' 60.0" S 106° 25' 12.0" E",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Tile ID: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "4821",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "3 — High Climate Impacts",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Indicators",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "Indicator values and percentiles are relative to this location's typology (Typology 3), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  },
+  {
+    "body": [
+      [
+        "Above-ground biomass",
+        "118.4",
+        "62nd",
+        "moderately above median for this typology",
+      ],
+      [
+        "Climate pressure",
+        "1.5123",
+        "91st",
+        "exceptionally elevated stress for this typology",
+      ],
+      [
+        "Climate trend",
+        "-0.0083",
+        "21st",
+        "declining below typical rate for this typology",
+      ],
+    ],
+    "head": [
+      [
+        "Indicator",
+        "Value",
+        "Percentile",
+        "Reading (within typology)",
+      ],
+    ],
+    "kind": "table",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Species recorded for the region",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Mangrove Horseshoe Crab: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Carcinoscorpius rotundicauda — Data Deficient (IUCN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Source",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  },
+  {
+    "filename": "MBCAM-summary-tile-4821-2026-08-24.pdf",
+    "kind": "save",
+  },
+]
+`;
+
+exports[`legacy summary baseline (GLO-249) > scale 5, named typology, indicators and species: summary 1`] = `
+{
+  "caveat": "Indicator values and percentiles are relative to this location's typology (Typology 3), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  "citation": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  "generatedDate": "2026-08-24",
+  "hasMangrove": true,
+  "indicators": [
+    {
+      "interpretation": "moderately above median for this typology",
+      "label": "Above-ground biomass",
+      "median": 2,
+      "percentile": 62,
+      "q1": 1,
+      "q3": 3,
+      "value": 118.4,
+    },
+    {
+      "interpretation": "exceptionally elevated stress for this typology",
+      "label": "Climate pressure",
+      "median": 2,
+      "percentile": 91,
+      "q1": 1,
+      "q3": 3,
+      "value": 1.5123,
+    },
+    {
+      "interpretation": "declining below typical rate for this typology",
+      "label": "Climate trend",
+      "median": 2,
+      "percentile": 21,
+      "q1": 1,
+      "q3": 3,
+      "value": -0.0083,
+    },
+  ],
+  "location": {
+    "coordinates": "2° 8′ 60.0″ S 106° 25′ 12.0″ E",
+    "country": "Indonesia",
+    "iso3": "IDN",
+    "latitude": -2.15,
+    "longitude": 106.42,
+    "tileId": 4821,
+  },
+  "species": [
+    {
+      "commonName": "Mangrove Horseshoe Crab",
+      "conservationStatus": "Data Deficient",
+      "scientificName": "Carcinoscorpius rotundicauda",
+    },
+  ],
+  "typology": {
+    "description": "High climate-based impacts (ocean acidification, sea level rise, warming) across habitats. Southeast Asia, Madagascar, parts of central Europe and northeast USA.",
+    "name": "High Climate Impacts",
+    "number": 3,
+    "scale": 5,
+    "sourceLabel": "Sievers et al. (2021)",
+    "term": "Typology",
+  },
+}
+`;
+
+exports[`legacy summary baseline (GLO-249) > scale 18, unnamed typology: PDF 1`] = `
+[
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "MBCAM Site Summary — Tile 4821",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Generated 2026-08-24",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Location",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Country: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "Indonesia (IDN)",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Coordinates: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "2° 8' 60.0" S 106° 25' 12.0" E",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Tile ID: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "4821",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Typology: ",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "12",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "Full typology descriptions for the 18-typology scale are available in Sievers et al. (2021).",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Indicators",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "Indicator values and percentiles are relative to this location's typology (Typology 12), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  },
+  {
+    "body": [
+      [
+        "Fish density",
+        "2230",
+        "83rd",
+        "above typical range for this typology",
+      ],
+    ],
+    "head": [
+      [
+        "Indicator",
+        "Value",
+        "Percentile",
+        "Reading (within typology)",
+      ],
+    ],
+    "kind": "table",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Species recorded for the region",
+  },
+  {
+    "font": "helvetica/italic",
+    "kind": "text",
+    "text": "No species records are available for this region.",
+  },
+  {
+    "font": "helvetica/bold",
+    "kind": "text",
+    "text": "Source",
+  },
+  {
+    "font": "helvetica/normal",
+    "kind": "text",
+    "text": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  },
+  {
+    "filename": "MBCAM-summary-tile-4821-2026-08-24.pdf",
+    "kind": "save",
+  },
+]
+`;
+
+exports[`legacy summary baseline (GLO-249) > scale 18, unnamed typology: summary 1`] = `
+{
+  "caveat": "Indicator values and percentiles are relative to this location's typology (Typology 12), not global absolutes. A percentile of 90, for example, means the value is higher than 90% of coastal wetland cells within the same typology group. These numbers will be misread if taken out of their typology context.",
+  "citation": "MBCAM — Mangrove Biodiversity & Condition Action Map (GLOWdex). Typology classification from Sievers et al. (2021), Ecological Indicators 131:108141, https://doi.org/10.1016/j.ecolind.2021.108141. Summary generated 2026-08-24.",
+  "generatedDate": "2026-08-24",
+  "hasMangrove": true,
+  "indicators": [
+    {
+      "interpretation": "above typical range for this typology",
+      "label": "Fish density",
+      "median": 2,
+      "percentile": 83,
+      "q1": 1,
+      "q3": 3,
+      "value": 2230,
+    },
+  ],
+  "location": {
+    "coordinates": "2° 8′ 60.0″ S 106° 25′ 12.0″ E",
+    "country": "Indonesia",
+    "iso3": "IDN",
+    "latitude": -2.15,
+    "longitude": 106.42,
+    "tileId": 4821,
+  },
+  "species": [],
+  "typology": {
+    "description": null,
+    "name": null,
+    "number": 12,
+    "scale": 18,
+    "sourceLabel": "Sievers et al. (2021)",
+    "term": "Typology",
+  },
+}
+`;

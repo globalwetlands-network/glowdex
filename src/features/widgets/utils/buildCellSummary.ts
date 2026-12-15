@@ -104,23 +104,7 @@ export function buildCellSummary({
     sourceLabel: scheme?.citation?.label ?? null,
   };
 
-  // Only treat coordinates as available when a complete lat/lng pair
-  // exists — formatCoordinate needs both, and a half-populated pair
-  // would silently format a misleading 0 for the missing axis.
-  const coords =
-    cell.centerCoords ??
-    (cell.lat != null && cell.lng != null
-      ? { latitude: cell.lat, longitude: cell.lng }
-      : null);
-
-  const location: CellSummaryLocation = {
-    country: cell.country || 'Unknown',
-    iso3: cell.iso3 || '',
-    tileId: cell.id,
-    coordinates: coords ? formatCoordinate(coords) : 'Not available',
-    latitude: coords?.latitude ?? null,
-    longitude: coords?.longitude ?? null,
-  };
+  const location = buildSummaryLocation(cell);
 
   const indicators: CellSummaryIndicator[] = (statisticalSummaries ?? []).map(
     (s) => ({
@@ -134,13 +118,7 @@ export function buildCellSummary({
     }),
   );
 
-  const summarySpecies: CellSummarySpecies[] = species.map((s) => ({
-    commonName: s.commonName,
-    scientificName: s.scientificName,
-    conservationStatus:
-      CONSERVATION_STATUS_INFO[s.conservationStatus]?.label ??
-      s.conservationStatus,
-  }));
+  const summarySpecies = buildSummarySpecies(species);
 
   const caveat =
     `Indicator values and percentiles are relative to this location's ` +
@@ -167,4 +145,46 @@ export function buildCellSummary({
     caveat,
     citation,
   };
+}
+
+/**
+ * The summary's location block. Shared by the legacy and bundle summaries
+ * (GLO-249): it does not depend on the model.
+ */
+export function buildSummaryLocation(
+  cell: EnrichedGridCell,
+): CellSummaryLocation {
+  // Only treat coordinates as available when a complete lat/lng pair
+  // exists — formatCoordinate needs both, and a half-populated pair
+  // would silently format a misleading 0 for the missing axis.
+  const coords =
+    cell.centerCoords ??
+    (cell.lat != null && cell.lng != null
+      ? { latitude: cell.lat, longitude: cell.lng }
+      : null);
+
+  return {
+    country: cell.country || 'Unknown',
+    iso3: cell.iso3 || '',
+    tileId: cell.id,
+    coordinates: coords ? formatCoordinate(coords) : 'Not available',
+    latitude: coords?.latitude ?? null,
+    longitude: coords?.longitude ?? null,
+  };
+}
+
+/**
+ * The summary's species rows. Shared by the legacy and bundle summaries
+ * (GLO-249): it does not depend on the model.
+ */
+export function buildSummarySpecies(
+  species: SpeciesConfigResponse[],
+): CellSummarySpecies[] {
+  return species.map((s) => ({
+    commonName: s.commonName,
+    scientificName: s.scientificName,
+    conservationStatus:
+      CONSERVATION_STATUS_INFO[s.conservationStatus]?.label ??
+      s.conservationStatus,
+  }));
 }
