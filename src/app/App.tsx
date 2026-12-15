@@ -406,16 +406,33 @@ function AppShell() {
     (id: number | null) => {
       setSelectedCellId(id);
       setClickedPartnerId(null);
-      if (id !== null) {
-        cellCountInSession.current += 1;
+      if (id === null) return;
+      cellCountInSession.current += 1;
+      if (window.innerWidth < MOBILE_BREAKPOINT) {
+        // Mobile shows one tab at a time, and the tile's profile, confidence
+        // and assistant are on Analysis, so open it at the top (GLO-252). The
+        // user is on Analysis, so its "unvisited" badge stays off.
+        setMobileActiveTab('analysis');
+        setPanelActiveTab('analysis');
+        setAnalysisTabVisited(true);
+        setScrollToTopSignal(Date.now());
+        try {
+          posthog?.capture('panel_tab_changed', {
+            tab: 'analysis',
+            trigger: 'cell_select',
+            is_mobile: true,
+            had_cell_selected: selectedCellId !== null,
+          });
+        } catch (error) {
+          console.error('Failed to capture panel_tab_changed event:', error);
+        }
+      } else {
+        // Desktop shows the panel beside the map: keep the open tab and badge
+        // Analysis as unvisited for the new tile.
         setAnalysisTabVisited(false);
       }
-      if (id !== null && window.innerWidth < MOBILE_BREAKPOINT) {
-        setMobileActiveTab('biodiversity');
-        setPanelActiveTab('biodiversity');
-      }
     },
-    [setSelectedCellId],
+    [setSelectedCellId, posthog, selectedCellId],
   );
 
   const handleMobileTabChange = (tab: MobileTab) => {
