@@ -10,6 +10,8 @@ interface GlobalWetlandsAnalysisWidgetProps {
   distributions: DistributionsByDimension;
   statisticalSummaries?: AIStatisticalIndicatorSummary[];
   isLoading: boolean;
+  /** A dataset with a context bundle says "tile" (GLO-250); legacy says "cell". */
+  isBundle?: boolean;
 }
 
 export function GlobalWetlandsAnalysisWidget({
@@ -17,6 +19,7 @@ export function GlobalWetlandsAnalysisWidget({
   distributions,
   statisticalSummaries,
   isLoading,
+  isBundle = false,
 }: GlobalWetlandsAnalysisWidgetProps) {
   if (isLoading) {
     return (
@@ -68,7 +71,7 @@ export function GlobalWetlandsAnalysisWidget({
 
           {selectedCell && (
             <div className="text-xs text-gray-400 italic pt-2 border-t border-gray-50">
-              Analyzing data for cell: {selectedCell.id}
+              Analyzing data for {isBundle ? 'tile' : 'cell'}: {selectedCell.id}
             </div>
           )}
         </>

@@ -102,9 +102,9 @@ function ProfileExplainer({ scheme }: TypologyExplainerProps) {
   return (
     <>
       <p className="pt-3">
-        Condition profiles group mangrove grid cells with similar indicator
-        patterns. Indicator values are interpreted relative to other cells in
-        the same profile, not as global absolutes.
+        Condition profiles group mangrove tiles with similar indicator patterns.
+        Indicator values are interpreted relative to other tiles in the same
+        profile, not as global absolutes.
       </p>
       <ul className="space-y-2 border-t border-gray-100 pt-3">
         {profiles.map((profile) => (

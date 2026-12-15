@@ -317,6 +317,7 @@ export function SidePanel({
                       distributions={distributions}
                       statisticalSummaries={statisticalSummaries}
                       isLoading={isLoading}
+                      isBundle={isBundle}
                     />
                   </CollapsibleSection>
                 </div>
